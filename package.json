@@ -1,0 +1,35 @@
+{
+  "name": "rust-trail",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "node tools/prepare.mjs && vite",
+    "build": "node tools/prepare.mjs && vite build && node tools/offline.mjs",
+    "preview": "vite preview",
+    "test": "npm run build && node tools/smoke.mjs && node tools/check.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@code-playpad/cpp-toolchain": "1.0.1",
+    "@code-playpad/toolchain-for-rust": "0.1.0",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-rust": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/syne": "5.3.1",
+    "@lezer/highlight": "1.2.5",
+    "@vitejs/plugin-react": "5.2.0",
+    "code-playpad": "0.23.2",
+    "fflate": "0.8.4",
+    "lucide-react": "1.91.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "vite": "7.3.8"
+  },
+  "private": true
+}

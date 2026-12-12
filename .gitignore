@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+.tmp/
+*.log
+
+public/engine/
+RustTrail-source.zip
