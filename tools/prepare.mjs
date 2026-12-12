@@ -1,4 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { bridge } from './terminal.mjs'
 const root = 'public/engine/'
 mkdirSync(root + '1/', { recursive: true })
 const pad = 'node_modules/code-playpad/'
@@ -15,7 +16,8 @@ for (const name of [
 ]) {
   // Some static servers transparently decode .gz. Keep the compiler payload
   // byte-for-byte intact under a neutral suffix for the runtime integrity checks.
-  const js = readFileSync(pad + 'dist/' + name + '.js', 'utf8')
+  const source = readFileSync(pad + 'dist/' + name + '.js', 'utf8')
+  const js = name.startsWith('rust-') ? bridge(source) : source
   writeFileSync(
     root + name + '.js',
     js.replaceAll('rustc.wasm.gz', 'rustc.bin').replaceAll('sysroot.tar.gz', 'sysroot.bin'),

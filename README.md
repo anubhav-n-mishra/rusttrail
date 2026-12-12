@@ -1,10 +1,10 @@
 # RustTrail
 
-RustTrail is an installable, static Rust course. The 12 modules contain 64 lessons with editable examples, exercises, quick quizzes and tutor prompts. Four programming challenges end with a command-line trail log that starts in a blank editor.
+RustTrail is an installable Rust course and console workspace. Its 18 modules contain 100 lessons, each with a runnable example, a prediction, a code drill, an exercise, a quiz and a tutor prompt. Sixteen practice problems range from small algorithms to command-line applications. All teaching, judging and execution happen in the app.
 
 ## Start locally
 
-Use Node.js 22.12 or newer and npm. From the project root run
+Use Node.js 22.12 or newer and npm. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -12,39 +12,58 @@ npm run build
 npm run preview
 ```
 
-Open the localhost URL printed by Vite. The production preview enables the offline service worker. For development with live reloading use `npm run dev`. Open a development server on a different port to keep its storage separate from your production preview.
+Open the localhost URL printed by Vite. The production preview enables the offline service worker. For development with live reloading use `npm run dev` on a separate port.
 
 ## Host on Vercel
 
-1. Select the rusttrail repository and its main branch. Keep the project root at the repository root. The build generates public/engine from npm packages.
-2. Import that repository into Vercel as a Vite project. Use `npm ci`, build with `npm run build` and serve the `dist` directory at the domain root over HTTPS.
-3. No environment variables, database, functions, credentials or external execution service are needed. Hash routes keep navigation in the app.
-4. Visit the deployed address on the phone. Install from Settings or the browser menu. On iPhone use Safari’s Share menu and Add to Home Screen. Open the installed app before downloading the compiler so it is saved in the correct storage context.
-5. While online, check Settings for the lesson cache, then open Playground and press Run. Wait for the greeting and “Rust saved for offline use”. Enable airplane mode, reopen the app and change the greeting to confirm the compiler works on this device.
+1. Import the rusttrail repository and select main. Keep the root at the repository root. Use the Vite preset, install with `npm ci`, build with `npm run build` and serve `dist` at the domain root over HTTPS.
+2. Keep the headers in vercel.json. They enable cross-origin isolation for live input. No environment variables, database, functions or remote compiler are required.
+3. Open the deployed address on the phone. Install from Settings or the browser menu. On iPhone use Safari’s Share menu and Add to Home Screen. Launch the installed app before downloading the compiler so it uses the right storage context.
+4. While online, check Settings for the lesson cache. Select Download compiler or run a program once. Wait for all four files. Enable airplane mode, reopen the app, change the greeting and run again.
 
-## How to study
+## Learn and practise
 
-- **Learn** begins with source code and syntax. Change one thing at a time, predict the output, then run it. Use the syntax guide under the editor. Marking a lesson complete and getting the quiz right are tracked independently.
-- **Practice** offers quizzes by module and review of earlier mistakes. Project checks compare program output against sample inputs. Passing examples does not prove correctness. Try more cases in Input and inspect diagnostics too.
-- **Playground** saves a separate scratch file. The download button in any editor produces a ZIP with a Cargo manifest, README and your current source under src/main.rs. Unpack it before using Cargo.
-- **Progress** exports a plain-text study report suitable for sharing with an AI tutor. It excludes code and private notes. The JSON device backup includes both. Restore replaces your current progress after confirmation. Neither export includes cached compiler files.
-- Activity is local to the browser and origin. Site data, including localStorage and Cache Storage, may be evicted or cleared. Save a backup periodically. Closing all open tabs of the app lets a pending service worker update activate.
+- **Learn** starts with source code and syntax. Read the example, predict the output, then run your own version. Selected lessons include step-by-step visual traces. Lesson completion, drills and quiz results are tracked independently.
+- **Object-oriented design** compares imperative, functional and object-oriented approaches to the same problem. Use a ticket office to explore encapsulation, then study composition, polymorphism, state machines and typestate.
+- **Practice** includes module quizzes and review of earlier mistakes. Run uses custom input. Test shows comparisons for public cases. Submit adds hidden cases and records a verdict. Comparisons normalize CRLF and ignore trailing whitespace at the end of the output. The 39 examples and 53 hidden cases run locally. Hidden cases are inspectable in the bundle, so the judge is for self-study.
+- **Progress** exports a text study report for an AI tutor that excludes code and private notes. The private JSON backup includes projects, code and notes. Restore replaces your current progress after confirmation. Earlier scratchpad drafts open in the scratch project. Neither export includes compiler files.
 
-## Execution and limits
+## Build a console app
 
-The initial course and the editor are cached separately from the first-run compiler download. The compiler and linker payloads total about 74 MB before any hosting compression. Compilation needs additional working memory. On older or memory-constrained phones the tab may run slowly or be terminated.
+In Playground, select `todos` and press Run. Enter a task, press Enter, then try `list` and `quit`. Inspect main.rs and list.rs to see how the program splits input handling and display. The list lives in memory for one run. The workspace persists your source files and preset input.
 
-The in-app compiler is code-playpad’s experimental modified rustc 1.99.1 with a WebAssembly backend. It is independent of the Rust Project and Rust Foundation. It may differ from native rustc. Enter standard input before running. Programs use the standard library and a sandboxed execution environment. External crates, persistent native files, sockets and native threads are outside this runner. The course teaches the corresponding desktop concepts and uses in-memory or single-threaded examples where needed.
+Use the file controls or type these commands while no program is running.
 
-The build copies only the Rust runtime and its dependencies, including notices under dist/engine. It changes two transport filenames to .bin to prevent the server from automatically unpacking compressed compiler assets. The runtime still verifies payload integrity. Keep code-playpad pinned or review the chunk list in tools/prepare.mjs when upgrading. Bump the engine asset directory and corresponding cache checks when changing compiler versions.
+| Command | Effect |
+| --- | --- |
+| `new workshop`, `use scratch` | Create a project or switch to a saved one |
+| `touch math.rs`, `open main.rs` | Create or open a file |
+| `ls`, `cat math.rs` | Inspect files |
+| `run`, `cargo run -- one two` | Compile main.rs and pass optional arguments |
+| `save`, `export` | Save locally or download a Cargo ZIP |
+| `help`, `clear` | Show commands or clear terminal output |
+
+Declare `mod math;` in main.rs to use math.rs. Files may include relative directories and the extensions rs, txt, md, csv or json. Use `include_str!("data/names.txt")` to embed a text file. The ZIP puts the project files under src and adds a Cargo.toml and README. Unpack it before using desktop Cargo.
+
+Live mode sends each line to standard input. Use EOF to close input or Stop to end a run. Flush stdout after prompts without a newline. Live mode requires a cross-origin isolated context with [shared memory](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer). Other browsers use Input mode, which supplies the saved text before execution. The timeout is ten minutes in Live mode and thirty seconds for ordinary runs.
+
+The terminal supports built-in commands. Its cargo run alias invokes an experimental modified rustc 1.99.1 WebAssembly toolchain from code-playpad. It is independent of the Rust Project and Rust Foundation. Programs use the standard library in a sandbox. Native Cargo, external crates, device filesystem access, sockets, native threads and a host shell are outside this runner. Desktop concepts are taught with in-memory or single-threaded exercises where needed.
+
+## Storage and updates
+
+The service worker caches the app and lessons. The runtime separately stores about 73.5 MB of compiler assets in browser Cache Storage. Settings sums known byte sizes for cached files and also displays the browser’s [site storage estimate](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate). Installed app size may be reported separately. Compilation requires additional working memory, which can limit use on older phones.
+
+Progress and workspace data use localStorage per browser and origin. Site storage is finite and browsers may evict it. Request persistence in Settings if available and export a backup periodically. To apply a pending update, close all tabs and installed windows of the app and reopen while online.
 
 ## Verify and maintain
 
-`npm test` requires a local Chrome installation. It builds the app, checks the offline flow in Chrome with touch and narrow viewports, tests persistence and export, and runs all examples and reference project cases. Browser emulation cannot establish real device memory limits.
+Run `npm test` with Chrome installed. The tests build the PWA, exercise offline reloads and mobile layouts, verify live and prefilled input, check backups and failure verdicts, then compile all examples and run every reference solution against its cases. Browser emulation cannot establish physical phone memory limits.
 
-- src/course.js defines the curriculum. Existing lesson order determines saved IDs.
-- src/projects.js holds project briefs, sample checks and solutions.
-- src/Editor.jsx provides the editor, runner and Cargo export.
-- src/state.js manages saved progress, backup validation and reports.
-- tools/offline.mjs generates the precache list and service worker version after building.
-- tools/preview.mjs captures responsive previews under .tmp after a build.
+- src/course.js and src/extra.js define the curriculum. Keep IDs stable for old backups. Use path and order for display order.
+- src/guidance.js, src/Walkthrough.jsx and src/outputs.json contain drills, visual traces and expected output.
+- src/projects.js, src/challenges.js and src/Lab.jsx hold the problems and local judge.
+- src/Workspace.jsx, src/CodeArea.jsx and src/runner.js provide editing, execution and Cargo export.
+- tools/prepare.mjs copies the pinned runtime and notices. It renames two compressed payloads to .bin to preserve their bytes. tools/terminal.mjs adds worker input and argument handling. Review all guarded replacements and chunk names on dependency upgrades. Version the compiler directory and update cache checks in src/state.js when changing payloads.
+- tools/offline.mjs generates the precache and service worker version after the build. tools/preview.mjs captures responsive previews under .tmp.
+
+The original lessons draw on the example-driven style of [Rust by Example](https://doc.rust-lang.org/stable/rust-by-example/), [W3Schools](https://www.w3schools.com/rust/) and [GeeksforGeeks](https://www.geeksforgeeks.org/rust/introduction-to-rust-programming-language/). [The Rust Book’s object-oriented design chapter](https://doc.rust-lang.org/book/ch18-00-oop.html) informs the treatment of traits and state.

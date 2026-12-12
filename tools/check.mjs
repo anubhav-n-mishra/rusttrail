@@ -1,5 +1,7 @@
 import { chromium } from 'playwright-core'
 import { lessons } from '../src/course.js'
+import { guidance } from '../src/guidance.js'
+import outputs from '../src/outputs.json' with { type: 'json' }
 import { projects } from '../src/projects.js'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
@@ -25,17 +27,19 @@ try {
   }
   for (const l of lessons) {
     assert(l.options.includes(l.right) && l.why)
-    await run(l.title, l.code, l.stdin)
+    assert(l.code.includes(guidance[l.id].token))
+    assert.equal(typeof outputs[l.id], 'string')
+    await run(l.title, l.code, l.stdin, outputs[l.id].trim())
     if (l.id === 0) {
       console.log('First run complete. Disconnecting for remaining examples.')
       await page.context().setOffline(true)
     }
   }
   for (const p of projects)
-    for (const [stdin, out] of p.cases) await run(p.title, p.solution, stdin, out)
+    for (const [stdin, out] of [...p.cases, ...p.hidden]) await run(p.title, p.solution, stdin, out)
   // Run the capstone's two native #[test] bodies with the browser target as well.
   const checks = projects
-    .at(-1)
+    .at(3)
     .solution.replace('fn main()', 'fn cli()')
     .replace('#[cfg(test)]', '')
     .replaceAll('#[test]', '')

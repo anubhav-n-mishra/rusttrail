@@ -149,3 +149,9 @@ mod tests {
 }`,
   },
 ]
+import { existing, challenges } from './challenges.js'
+projects.forEach((p, i) => {
+  const [level, topic, hidden] = existing[i]
+  Object.assign(p, { level, topic, hidden })
+})
+projects.push(...challenges(input))

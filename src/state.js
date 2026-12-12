@@ -9,10 +9,18 @@ export const defaults = {
   answers: {},
   notes: {},
   drafts: {},
+  workspace: null,
+  attempts: {},
+  drills: [],
   days: [],
   last: null,
   dark: false,
 }
+export const validFile = (path) =>
+  typeof path === 'string' &&
+  path.length <= 100 &&
+  /^(?:[a-zA-Z_][\w-]*\/)*[a-zA-Z_][\w-]*\.(rs|txt|md|csv|json)$/.test(path)
+export const validProject = (name) => typeof name === 'string' && /^[A-Za-z][\w-]{0,39}$/.test(name)
 export function date(d = new Date()) {
   return [
     d.getFullYear(),
@@ -32,7 +40,7 @@ export function streak(days) {
 }
 export const toggle = (a, x) => (a.includes(x) ? a.filter((i) => i !== x) : [...a, x])
 export function parseData(text) {
-  const d = JSON.parse(text)
+  const d = { workspace: null, attempts: {}, drills: [], ...JSON.parse(text) }
   const list = (a, max) =>
     Array.isArray(a) &&
     a.every((i) => Number.isInteger(i) && i >= 0 && i < max) &&
@@ -42,6 +50,29 @@ export function parseData(text) {
   if (
     !d ||
     !list(d.done, lessons.length) ||
+    !list(d.drills, lessons.length) ||
+    !map(
+      d.attempts,
+      (k, v) =>
+        projects[k]?.name &&
+        Number.isInteger(v?.count) &&
+        v.count > 0 &&
+        typeof v.status === 'string' &&
+        typeof v.date === 'string',
+    ) ||
+    (d.workspace !== null &&
+      (!validProject(d.workspace?.active) ||
+        !Object.hasOwn(d.workspace.projects ?? {}, d.workspace.active) ||
+        !map(
+          d.workspace.projects,
+          (name, p) =>
+            validProject(name) &&
+            typeof p?.input === 'string' &&
+            validFile(p.active) &&
+            Object.hasOwn(p.files ?? {}, p.active) &&
+            typeof p.files['main.rs'] === 'string' &&
+            map(p.files, (file, body) => validFile(file) && typeof body === 'string'),
+        ))) ||
     !list(d.saved, lessons.length) ||
     !list(d.passed, projects.length) ||
     !(d.last === null || list([d.last], lessons.length)) ||
@@ -92,6 +123,10 @@ export function report(s) {
       streak(s.days) +
       ' day streak',
     'Projects passed: ' + (s.passed.map((i) => projects[i].title).join(', ') || 'none'),
+    'Code drills completed: ' + s.drills.length,
+    ...Object.entries(s.attempts).map(
+      ([i, v]) => projects[i].title + ' · ' + v.count + ' submissions · ' + v.status,
+    ),
     ...lessons.map((l) => {
       const a = s.answers[l.id]
       return [
@@ -113,14 +148,24 @@ export function report(s) {
     }),
   ].join('\n')
 }
-export async function hasCompiler() {
+export const engineFiles = [
+  ['rustc.bin', 18686722],
+  ['sysroot.bin', 31557345],
+  ['lld.wasm', 23228304],
+  ['lld.js', 71711],
+]
+export async function cacheInfo() {
   try {
-    const paths = ['rustc.bin', 'sysroot.bin', 'lld.wasm', 'lld.js']
-    return (await Promise.all(paths.map((p) => caches.match('/engine/1/' + p)))).every(Boolean)
+    const found = await Promise.all(engineFiles.map(([p]) => caches.match('/engine/1/' + p)))
+    return {
+      count: found.filter(Boolean).length,
+      bytes: engineFiles.reduce((sum, [, n], i) => sum + (found[i] ? n : 0), 0),
+    }
   } catch {
-    return false
+    return { count: 0, bytes: 0 }
   }
 }
+export const hasCompiler = async () => (await cacheInfo()).count === engineFiles.length
 export async function copy(text, notify) {
   try {
     await navigator.clipboard.writeText(text)

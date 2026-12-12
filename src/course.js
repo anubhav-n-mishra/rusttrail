@@ -1,3 +1,4 @@
+import { extend } from './extra.js'
 export const modules = []
 export const lessons = []
 function section(title, description) {
@@ -34,7 +35,7 @@ section(
 lesson(
   'What is Rust?',
   5,
-  'A program is a list of instructions a computer can follow. Rust is a language for writing those instructions. You write plain text called source code, usually in a file ending in ~.rs~. A compiler checks the text and translates it into instructions a machine can execute.|Rust is used in command-line tools, web services and embedded devices. It checks types and tracks who owns each value before execution. In safe Rust this rules out mistakes like reading memory after it is freed, without a garbage collector periodically searching for unused objects. It cannot tell if you meant to add instead of subtract.|Here, Run compiles your code into WebAssembly, a portable instruction format your browser understands. The program starts in ~main~. Follow the two print instructions from top to bottom. Only the text inside the quotes appears in the output.',
+  'A program is a list of instructions a computer can follow. Rust is a language for writing those instructions. You write plain text called source code, usually in a file ending in ~.rs~. A compiler checks the text and translates it into instructions a machine can execute.|Rust is a multi-paradigm systems language with object-oriented features. “Systems” means you can control details such as when memory is allocated. “Multi-paradigm” means you can combine styles. You can give step-by-step instructions, transform a collection with functions or bundle data with methods. You will try all three in the object-oriented design module.|Rust is used in command-line tools, web services and embedded devices. It checks types and tracks who owns each value before execution. In safe Rust this rules out mistakes like reading memory after it is freed, without a garbage collector periodically searching for unused objects. It cannot tell if you meant to add instead of subtract.|Here, Run compiles your code into WebAssembly, a portable instruction format your browser understands. The program starts in ~main~. Follow the two print instructions from top to bottom. Only the text inside the quotes appears in the output.',
   main('println!("Starting the trail");\nprintln!("One step at a time");'),
   'Predict the output. Swap the two lines inside the braces and run again. Which line appears first?',
   'What does the compiler do?',
@@ -70,7 +71,7 @@ lesson(
 lesson(
   'Rustup, rustc & Cargo',
   8,
-  'This app needs no local setup. On a computer, the Rust toolchain is the collection of tools that turns files into programs. The rustup installer sets up the stable toolchain. On Windows use rustup-init and accept the C++ build tools if prompted. On macOS install the command line tools with ~xcode-select --install~ first. On Linux install a C linker via the build-essential package on Debian or Ubuntu. Reopen your terminal so it can find the new commands.|A terminal accepts shell commands. Run ~rustc --version~ and ~cargo --version~ to check the installation. ~rustup update stable~ updates it. For a single file, ~rustc main.rs~ builds an executable. Run ~./main~ on Unix or ~.\\main.exe~ in PowerShell.|Cargo manages a whole package. Run ~cargo new hello~, then ~cd hello~ to enter its folder. ~Cargo.toml~ records the name, version, edition and dependencies. Replace ~src/main.rs~ with the example. ~cargo check~ checks types quickly, ~cargo build~ produces a debug executable under target/debug, and ~cargo run~ builds and launches it. Shell commands do not belong inside a Rust file.',
+  'This app needs no local setup. On a computer, the Rust toolchain is the collection of tools that turns files into programs. The rustup installer sets up the stable toolchain. On Windows use rustup-init and install the Desktop development with C++ workload including a Windows SDK if prompted. A missing kernel32.lib during linking means you should check the SDK installation. On macOS install the command line tools with ~xcode-select --install~ first. On Linux install a C linker via the build-essential package on Debian or Ubuntu. Reopen your terminal so it can find the new commands.|A terminal accepts shell commands. Run ~rustc --version~ and ~cargo --version~ to check the installation. ~rustup update stable~ updates it. For a single file, ~rustc main.rs~ builds an executable. Run ~./main~ on Unix or ~.\\main.exe~ in PowerShell.|Cargo manages a whole package. Run ~cargo new hello~, then ~cd hello~ to enter its folder. ~Cargo.toml~ records the name, version, edition and dependencies. Replace ~src/main.rs~ with the example. ~cargo check~ checks types quickly, ~cargo build~ produces a debug executable under target/debug, and ~cargo run~ builds and launches it. Shell commands do not belong inside a Rust file.',
   main('println!("Built with Rust");'),
   'Describe the steps to create, check and run a package in your own words. Run the entry file here and change its greeting.',
   'Which command creates a package in a new folder?',
@@ -969,14 +970,18 @@ fn main() -> io::Result<()> {
 > {"stdin":"Lake,4\nBad,x\nRidge,7"}
 ---
 Ship your first Rust project|15
-> Rebuild the tracker without copying the examples. Open Trail log in Projects for a blank editor, sample data, automatic checks and an optional reference solution. Download your source as a Cargo package when you are ready. Run the three sample cases again after any refactor.
+> Rebuild the tracker without copying the examples. Open Trail log in Practice for a blank editor, sample data, automatic checks and an optional reference solution. Download your source as a Cargo package when you are ready. Run the three sample cases again after any refactor.
 On a desktop unpack the folder, enter it in a terminal and run ~cargo check~, ~cargo fmt~, ~cargo test~ and ~cargo run~. To feed a saved file use ~cargo run < trips.txt~ on Unix or ~Get-Content trips.txt | cargo run~ in PowerShell. For a library split, move Trip, parse and report to src/lib.rs. Make report public and call ~trail_log::report~ from main.
 Finish with ~cargo build --release~. Document the exact input format and invalid record behavior. Extend it on your own with a BTreeMap of distance by place, add a regression test and update the README. Being able to make and verify that change independently is the milestone.
 > let cases = [("Lake,4", (1, 4)), ("", (0, 0))];
 for (input, expected) in cases {
     println!("{input:?} should yield {expected:?}");
 }
-> Open Projects and implement Trail log from scratch. Add tests for repeated places and a zero-length trip before packaging.
+> Open Practice and implement Trail log from scratch. Add tests for repeated places and a zero-length trip before packaging.
 > What should you verify after a refactor?|The same acceptance cases still pass|Only the source length|Only the package name|Refactoring improves structure while preserving specified behavior.
 `,
 )
+extend(unit)
+// Present the capstone last while retaining its original module and lesson IDs.
+export const path = [...modules.slice(0, 11), ...modules.slice(12), modules[11]]
+export const order = path.flatMap((m) => m.items)

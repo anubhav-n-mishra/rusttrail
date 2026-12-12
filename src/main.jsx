@@ -21,19 +21,13 @@ import {
   Download,
   Upload,
   Copy,
-  ArrowLeft,
   X,
   Sparkles,
-  NotebookPen,
   CloudCheck,
   WifiOff,
   Target,
-  FileCode2,
   RotateCcw,
-  CheckCircle2,
   ChevronUp,
-  ChevronsUpDown,
-  ChevronsDownUp,
   Play,
   Mountain,
   CodeXml,
@@ -48,10 +42,8 @@ import {
   Binoculars,
   Waypoints,
   Flag,
-  Lightbulb,
-  Terminal,
 } from 'lucide-react'
-import { lessons, modules } from './course'
+import { lessons, modules, path, order } from './course'
 import { projects } from './projects'
 import Guide from './Guide'
 import {
@@ -67,7 +59,11 @@ import {
   parseData,
 } from './state'
 import './style.css'
-const Editor = lazy(() => import('./Editor'))
+import { Practice, Project, Tabs } from './Practice'
+import Storage from './Storage'
+import Lesson from './Lesson'
+import './refresh.css'
+const Workspace = lazy(() => import('./Workspace.jsx'))
 const nav = [
   ['learn', 'Learn', BookOpen],
   ['playground', 'Playground', SquareTerminal],
@@ -121,7 +117,7 @@ function App() {
   const current =
     s.last !== null && !s.done.includes(s.last)
       ? s.last
-      : (lessons.find((l) => !s.done.includes(l.id))?.id ?? 0)
+      : (order.find((l) => !s.done.includes(l.id))?.id ?? 0)
   const [expanded, expand] = useState([lessons[current].group])
   const [section, key] = route.split('/')
   const selected = lessons[Number(key)]
@@ -257,18 +253,20 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="wrap" key={route}>
+      <main className={'wrap page-' + section} key={route}>
         {s.storageError && (
           <p role="alert">
             Device storage unavailable or damaged. Export a backup in Progress before closing this page.
           </p>
         )}
         {section === 'lesson' && selected ? (
-          <Lesson app={a} l={selected} />
+          <Lesson app={a} l={selected} Save={Save} Quiz={Quiz} Rich={Rich} promptFor={promptFor} />
         ) : section === 'playground' ? (
-          <Playground app={a} />
+          <Suspense fallback={<p>Opening workspace…</p>}>
+            <Workspace app={a} />
+          </Suspense>
         ) : section === 'practice' ? (
-          <Practice app={a} />
+          <Practice app={a} Quiz={Quiz} />
         ) : section === 'project' && projects[+key] ? (
           <Project app={a} index={+key} />
         ) : section === 'progress' ? (
@@ -288,7 +286,15 @@ function App() {
 }
 function Home({ app }) {
   const { s, current, expanded, expand } = app
-  const all = expanded.length === modules.length
+  const [chapter, changeChapter] = useState(
+    Math.floor(path.indexOf(modules[expanded[0] ?? lessons[current].group]) / 3),
+  )
+  const stages = ['Basics', 'Core', 'Patterns', 'Advanced', 'Design', 'Build']
+  const units = path.slice(chapter * 3, chapter * 3 + 3)
+  function chooseChapter(i) {
+    changeChapter(i)
+    expand([path[i * 3].id])
+  }
   const started = s.last !== null || s.done.length
   const complete = s.done.length === lessons.length
   return (
@@ -325,28 +331,43 @@ function Home({ app }) {
         <div>
           <div className="between pathTitle">
             <h2>Learning path</h2>
-            <button className="subtle" onClick={() => expand(all ? [] : modules.map((m) => m.id))}>
-              {all ? <ChevronsDownUp /> : <ChevronsUpDown />}
-              {all ? 'Collapse all' : 'Expand all'}
-            </button>
+            <select
+              aria-label="Jump to module"
+              value={expanded[0] ?? ''}
+              onChange={(e) => {
+                const m = modules[+e.target.value]
+                changeChapter(Math.floor(path.indexOf(m) / 3))
+                expand([m.id])
+              }}
+            >
+              <option value="" disabled>
+                Jump to module
+              </option>
+              {path.map((m, i) => (
+                <option key={m.id} value={m.id}>
+                  {pad(i + 1)} · {m.title}
+                </option>
+              ))}
+            </select>
           </div>
+          <Tabs names={stages} tab={chapter} set={chooseChapter} />
           <div className="modules">
-            {modules.map((m) => {
+            {units.map((m) => {
               const show = expanded.includes(m.id),
-                Icon = symbols[m.id]
+                Icon = symbols[m.id % symbols.length]
               const n = count(s, m)
               return (
                 <section className="panel module" key={m.id}>
                   <button
                     className="moduleBtn"
                     aria-expanded={show}
-                    onClick={() => expand(toggle(expanded, m.id))}
+                    onClick={() => expand(show ? [] : [m.id])}
                   >
                     <span className={'tile tile' + (m.id % 4)}>
                       <Icon />
                     </span>
                     <span className="left">
-                      <small>Module {pad(m.id + 1)}</small>
+                      <small>Module {pad(path.indexOf(m) + 1)}</small>
                       <strong>{m.title}</strong>
                     </span>
                     <span className="moduleCount">
@@ -427,6 +448,7 @@ function Summary({ app: { s } }) {
   const percent = Math.round((s.done.length / lessons.length) * 100)
   const stats = [
     [BookOpen, 'Lessons', s.done.length, lessons.length],
+    [CodeXml, 'Drills', s.drills.length, lessons.length],
     [Zap, 'Quizzes', lessons.filter((l) => passed(s, l)).length, lessons.length],
     [FolderCode, 'Projects', s.passed.length, projects.length],
   ]
@@ -571,248 +593,6 @@ function Rich({ value }) {
       </p>
     ))
 }
-function RunPane(props) {
-  return (
-    <Suspense fallback={<pre className="panel loading">{props.starter || 'Loading editor…'}</pre>}>
-      <Editor {...props} />
-    </Suspense>
-  )
-}
-function Lesson({ app, l }) {
-  const { s, act, notify } = app,
-    group = modules[l.group]
-  const done = s.done.includes(l.id)
-  function finish() {
-    if (!done) act({ done: [...s.done, l.id] }, true)
-    go(l.id < lessons.length - 1 ? 'lesson/' + (l.id + 1) : 'project/3')
-  }
-  return (
-    <article className="reader">
-      <div className="between">
-        <a className="back" href="#learn">
-          <ArrowLeft /> Learning path
-        </a>
-        <Save app={app} l={l} />
-      </div>
-      <small>
-        Module {pad(group.id + 1)} · {group.title} · {l.min} min
-      </small>
-      <h1>{l.title}</h1>
-      <div className="prose">
-        <Rich value={l.body} />
-      </div>
-      <h2>Try it yourself</h2>
-      <p className="prose">{l.task}</p>
-      <RunPane app={app} id={'lesson' + l.id} starter={l.code} initial={l.stdin} />
-      <Guide />
-      <div className="panel block">
-        <h3>
-          <Zap /> Quick quiz
-        </h3>
-        <Quiz app={app} start={l.id} />
-      </div>
-      <details className="panel block">
-        <summary>
-          <Sparkles /> AI tutor prompt
-        </summary>
-        <p className="prewrap">{promptFor(l)}</p>
-        <button className="secondary" onClick={() => copy(promptFor(l), notify)}>
-          <Copy /> Copy prompt
-        </button>
-      </details>
-      <details className="panel block" open={!!s.notes[l.id]}>
-        <summary>
-          <NotebookPen /> My notes
-        </summary>
-        <textarea
-          placeholder="Write a takeaway or question. Saved on this device."
-          aria-label="Lesson notes"
-          value={s.notes[l.id] || ''}
-          onChange={(e) => act({ notes: { ...s.notes, [l.id]: e.target.value } })}
-        />
-      </details>
-      <div className="between bottomRow">
-        {l.id > 0 ? (
-          <a href={'#lesson/' + (l.id - 1)}>
-            <ArrowLeft /> Previous
-          </a>
-        ) : (
-          <span />
-        )}
-        <button className="primary" onClick={finish}>
-          {l.id === lessons.length - 1
-            ? 'Open final project'
-            : done
-              ? 'Next lesson'
-              : 'Complete & continue'}{' '}
-          <ArrowRight />
-        </button>
-      </div>
-      <div className="between">
-        <span>
-          Lesson {l.num + 1} of {group.items.length}
-        </span>
-        <button className="subtle" onClick={() => act({ done: toggle(s.done, l.id) }, true)}>
-          {done ? 'Mark incomplete' : 'Mark complete'}
-        </button>
-      </div>
-      {projects.map(
-        (p, i) =>
-          p.after === l.group &&
-          group.items.at(-1) === l && (
-            <a className="panel projectLink" key={i} href={'#project/' + i}>
-              <FolderCode /> Build {p.title} <ArrowRight />
-            </a>
-          ),
-      )}
-    </article>
-  )
-}
-
-function Playground({ app }) {
-  return (
-    <article className="wide">
-      <h1>Playground</h1>
-      <p>Write Rust on your device. Your code and input are saved automatically.</p>
-      <RunPane app={app} id="pad" starter={lessons[1].code} />
-      <Guide />
-      <details className="panel block">
-        <summary>
-          <Terminal /> How to run Rust offline
-        </summary>
-        <p>
-          Press Run once while connected to save the compiler. After a successful download, check
-          Settings for offline status. If your browser clears site data you’ll need to run again online.
-        </p>
-        <p>
-          Type standard-library Rust in main.rs. Open Input before running to pass text to stdin. Use the
-          down arrow to export a Cargo ZIP. Your code stays on this device.
-        </p>
-        <p>
-          The experimental compiler uses a modified rustc targeting WebAssembly. No external crates,
-          native threads, network or device filesystem. Very large programs can exceed a phone’s memory.
-          Runs have a 30-second execution limit. Some diagnostics and behavior can differ from native
-          Rust.
-        </p>
-      </details>
-      <h2>Explore examples</h2>
-      <Results app={app} list={[1, 12, 19, 24, 33, 39, 47].map((i) => lessons[i])} />
-    </article>
-  )
-}
-function Practice({ app }) {
-  const { s } = app
-  const [filter, setFilter] = useState('all')
-  const pool =
-    filter === 'all'
-      ? lessons
-      : filter === 'review'
-        ? lessons.filter((l) => s.answers[l.id]?.misses)
-        : modules[+filter].items
-  return (
-    <article className="wide">
-      <h1>Practice</h1>
-      <p>Build a working program or test your understanding one question at a time.</p>
-      <h2>Projects</h2>
-      <div className="projectGrid">
-        {projects.map((p, i) => (
-          <a className="panel projectCard" href={'#project/' + i} key={i}>
-            <span className={'tile tile' + i}>
-              <FolderCode />
-            </span>
-            <div>
-              <small>After module {pad(p.after + 1)}</small>
-              <h3>{p.title}</h3>
-            </div>
-            {s.passed.includes(i) ? <CheckCircle2 /> : <ChevronRight />}
-          </a>
-        ))}
-      </div>
-      <div className="between heading">
-        <h2>Quick quizzes</h2>
-        <select aria-label="Quiz topic" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="all">All topics</option>
-          <option value="review">Past mistakes</option>
-          {modules.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.title}
-            </option>
-          ))}
-        </select>
-      </div>
-      <section className="panel block">
-        {pool.length ? (
-          <Quiz
-            key={filter}
-            app={app}
-            start={(pool.find((l) => !passed(s, l)) || pool[0]).id}
-            pool={pool}
-            mini
-          />
-        ) : (
-          <p>No missed questions yet. Try a module quiz.</p>
-        )}
-      </section>
-    </article>
-  )
-}
-function Project({ app, index }) {
-  const p = projects[index]
-  return (
-    <article className="wide">
-      <a className="back" href="#practice">
-        <ArrowLeft /> Practice
-      </a>
-      <small>
-        Project {pad(index + 1)} · After module {pad(p.after + 1)}
-      </small>
-      <h1>{p.title}</h1>
-      <p>{p.brief}</p>
-      <p>
-        Run your own input or use Check to test all {p.cases.length} examples. Download the Cargo ZIP
-        from the editor toolbar.
-      </p>
-      <details className="panel block">
-        <summary>
-          <FileCode2 /> Test cases
-        </summary>
-        {p.cases.map(([stdin, out], i) => (
-          <pre key={i}>
-            Input · {JSON.stringify(stdin)}
-            {'\n'}Output · {out || '(empty)'}
-          </pre>
-        ))}
-      </details>
-      <RunPane
-        app={app}
-        id={'project' + index}
-        starter={p.starter}
-        project={p}
-        index={index}
-        initial={p.cases[0][0]}
-      />
-      <Guide />
-      <details className="panel block">
-        <summary>
-          <Lightbulb /> Hint
-        </summary>
-        <p>{p.hint}</p>
-        <a className="textlink" href={'#lesson/' + modules[p.after].items[0].id}>
-          Review {modules[p.after].title} <ArrowRight />
-        </a>
-      </details>
-      <details className="panel block">
-        <summary>
-          <CodeXml /> Reference solution
-        </summary>
-        <pre>{p.solution}</pre>
-        <button className="secondary" onClick={() => copy(p.solution, app.notify)}>
-          <Copy /> Copy solution
-        </button>
-      </details>
-    </article>
-  )
-}
 function Progress({ app }) {
   const { s, set, notify } = app
   const file = useRef()
@@ -857,8 +637,8 @@ function Progress({ app }) {
       <section className="panel block">
         <h3>Device backup</h3>
         <p>
-          Includes all drafts, notes, quiz attempts, bookmarks, activity and preferences. Keep this file
-          private.
+          Includes your workspace, drafts, notes, quiz attempts, bookmarks, activity and preferences.
+          Keep this file private.
         </p>
         <div className="actions">
           <button
@@ -879,20 +659,22 @@ function Progress({ app }) {
           <input ref={file} type="file" accept=".json" hidden onChange={restore} />
         </div>
       </section>
-      <h2>By module</h2>
-      <section className="panel records">
-        {modules.map((m) => (
-          <a
-            key={m.id}
-            href={'#lesson/' + (m.items.find((l) => !s.done.includes(l.id)) || m.items[0]).id}
-          >
-            <span>{m.title}</span>
-            <progress max={m.items.length} value={count(s, m)} />
-            {count(s, m)} / {m.items.length}
-            <ChevronRight />
-          </a>
-        ))}
-      </section>
+      <details className="panel block">
+        <summary>Progress by module</summary>
+        <section className="panel records">
+          {path.map((m) => (
+            <a
+              key={m.id}
+              href={'#lesson/' + (m.items.find((l) => !s.done.includes(l.id)) || m.items[0]).id}
+            >
+              <span>{m.title}</span>
+              <progress max={m.items.length} value={count(s, m)} />
+              {count(s, m)} / {m.items.length}
+              <ChevronRight />
+            </a>
+          ))}
+        </section>
+      </details>
       <h2>My notes</h2>
       <Results list={lessons.filter((l) => s.notes[l.id])} app={app} notes />
     </article>
@@ -948,9 +730,12 @@ function Dialog({ app, title }) {
             <X />
           </button>
         </div>
-        {title === 'Settings' ? (
+        {title === 'Syntax guide' ? (
+          <Guide />
+        ) : title === 'Settings' ? (
           <>
             <h3>Offline access</h3>
+            <Storage app={app} />
             <p>
               {online ? 'Connected' : 'Offline'} ·{' '}
               {offline ? 'Lessons, quizzes and projects saved' : 'Lesson cache pending or unavailable'}

@@ -6,7 +6,7 @@
     "dev": "node tools/prepare.mjs && vite",
     "build": "node tools/prepare.mjs && vite build && node tools/offline.mjs",
     "preview": "vite preview",
-    "test": "npm run build && node tools/smoke.mjs && node tools/check.mjs"
+    "test": "npm run build && node tools/smoke.mjs && node tools/compat.mjs && node tools/check.mjs"
   },
   "type": "module",
   "devDependencies": {
