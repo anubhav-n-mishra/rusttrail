@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { Diagram } from './Diagram'
 import { Lightbulb, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 
 // These traces describe the lesson's starter, independently of the learner's draft.
@@ -209,6 +210,17 @@ const frames = {
 export default function Walkthrough({ l, guide }) {
   const [i, set] = useState(0),
     steps = frames[l.id]
+  const [playing, play] = useState(false)
+  const [speed, rate] = useState(1)
+  useEffect(() => {
+    if (!playing) return
+    if (i === steps.length - 1) {
+      play(false)
+      return
+    }
+    const t = setTimeout(() => set(i + 1), 4200 / speed)
+    return () => clearTimeout(t)
+  }, [playing, i, speed])
   if (!steps)
     return (
       <div className="concept">
@@ -231,7 +243,34 @@ export default function Walkthrough({ l, guide }) {
           {i + 1} / {steps.length}
         </span>
       </div>
-      <div aria-live="polite">
+      <Diagram id={l.id} i={i} />
+      <div className="playbar">
+        <button
+          onClick={() => {
+            if (i === steps.length - 1) set(0)
+            play(!playing)
+          }}
+        >
+          {playing ? 'Pause' : 'Play trace'}
+        </button>
+        <input
+          aria-label="Trace step"
+          type="range"
+          min="0"
+          max={steps.length - 1}
+          value={i}
+          onChange={(e) => {
+            play(false)
+            set(+e.target.value)
+          }}
+        />
+        <select aria-label="Playback speed" value={speed} onChange={(e) => rate(+e.target.value)}>
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+      <div aria-live="polite" key={i} className="frame">
         <pre>{line}</pre>
         <div className="cells">
           {state.split('|').map((str) => {

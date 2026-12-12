@@ -34,11 +34,21 @@ const theme = EditorView.theme(
 
 const access = new Compartment()
 const permissions = (locked) => [EditorState.readOnly.of(locked), EditorView.editable.of(!locked)]
-export function CodeArea({ value, onEdit, onRun, onSave, resetKey, readOnly = false, language = true }) {
+export function CodeArea({
+  value,
+  onEdit,
+  onRun,
+  onSave,
+  resetKey,
+  readOnly = false,
+  language = true,
+  jump,
+  onPosition,
+}) {
   const host = useRef(),
     view = useRef(),
     callbacks = useRef()
-  callbacks.current = { onEdit, onRun, onSave }
+  callbacks.current = { onEdit, onRun, onSave, onPosition }
   useEffect(() => {
     const editor = new EditorView({
       parent: host.current,
@@ -82,6 +92,11 @@ export function CodeArea({ value, onEdit, onRun, onSave, resetKey, readOnly = fa
             indentWithTab,
           ]),
           EditorView.updateListener.of((update) => {
+            if (update.selectionSet || update.docChanged) {
+              const pos = update.state.selection.main.head
+              const row = update.state.doc.lineAt(pos)
+              callbacks.current.onPosition?.([row.number, pos - row.from + 1])
+            }
             if (update.docChanged) {
               callbacks.current.onEdit(update.state.doc.toString())
             }
@@ -98,6 +113,13 @@ export function CodeArea({ value, onEdit, onRun, onSave, resetKey, readOnly = fa
     view.current.dispatch({ effects: access.reconfigure(permissions(readOnly)) })
   }, [readOnly])
 
+  useEffect(() => {
+    const editor = view.current
+    if (!jump) return
+    const line = editor.state.doc.line(Math.min(jump.line, editor.state.doc.lines))
+    editor.dispatch({ selection: { anchor: line.from, head: line.to }, scrollIntoView: true })
+    editor.focus()
+  }, [jump])
   function insert(token) {
     const editor = view.current
     const range = editor.state.selection.main

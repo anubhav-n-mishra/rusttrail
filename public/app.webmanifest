@@ -1,5 +1,10 @@
 {
-  "name": "RustTrail · Learn Rust",
+  "name": "RustTrail by Amvelt",
+  "shortcuts": [
+    {"name":"Playground","url":"/#playground"},
+    {"name":"Practice","url":"/#practice"},
+    {"name":"Progress","url":"/#progress"}
+  ],
   "short_name": "RustTrail",
   "id": "/",
   "start_url": "/",

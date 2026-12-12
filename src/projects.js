@@ -155,3 +155,103 @@ projects.forEach((p, i) => {
   Object.assign(p, { level, topic, hidden })
 })
 projects.push(...challenges(input))
+function webProblem(title, name, topic, after, brief, hint, cases, hidden, body) {
+  projects.push({
+    title,
+    name,
+    topic,
+    after,
+    brief,
+    hint,
+    cases,
+    hidden,
+    starter: input + '    // Implement your handler.\n}',
+    solution: input + body + '\n}',
+    level: 'Medium',
+  })
+}
+webProblem(
+  'Route a request',
+  'router',
+  'HTTP',
+  18,
+  'Read one method and path separated by whitespace. For /books return 200 on GET, 201 on POST and 405 on any other method. Return 404 for unknown paths and 400 for a missing or extra field. Comparisons are case sensitive.',
+  'Match the field count first, then the route, then the method.',
+  [
+    ['GET /books', '200'],
+    ['POST /books', '201'],
+    ['GET /', '404'],
+  ],
+  [
+    ['PATCH /books', '405'],
+    ['GET', '400'],
+    ['get /books', '405'],
+    ['GET /books 3', '400'],
+  ],
+  `    let fields: Vec<_> = text.split_whitespace().collect();
+    println!("{}", match fields.as_slice() {
+        ["GET","/books"] => 200, ["POST","/books"] => 201,
+        [_,"/books"] => 405, [_,_] => 404, _ => 400
+    });`,
+)
+webProblem(
+  'The next page',
+  'pagination',
+  'SQL',
+  19,
+  'The first two numbers are a cursor and a page size. The rest are unique book IDs in any order. All are unsigned 32-bit numbers. Print the smallest IDs strictly greater than the cursor in ascending order, up to the requested size. Use one space between IDs. Print an empty line for an empty page.',
+  'Filter before taking a page. Sort the remaining IDs numerically.',
+  [
+    ['4 2 12 7 4 9', '7 9'],
+    ['2 3 1 3', '3'],
+  ],
+  [
+    ['4 2 1 2 4', ''],
+    ['0 0 1 5', ''],
+    ['0 3 22 1 10', '1 10 22'],
+  ],
+  `    let mut fields = text.split_whitespace().map(|x| x.parse::<u32>().unwrap());
+    let cursor = fields.next().unwrap();
+    let limit = fields.next().unwrap() as usize;
+    let mut ids: Vec<_> = fields.filter(|&x| x>cursor).collect();
+    ids.sort_unstable();
+    println!("{}", ids.into_iter().take(limit).map(|x| x.to_string()).collect::<Vec<_>>().join(" "));`,
+)
+webProblem(
+  'Reading list API',
+  'shelf',
+  'Full stack',
+  20,
+  'Process one request per line. POST followed by a space and a title assigns a new increasing ID from 1 and prints 201 plus the ID. Trim the title. Reject empty titles or more than 80 Unicode scalar values with 400. GET followed by an ID prints 200 plus the title, or 404 if absent. DELETE and an ID returns 204 if removed or 404 if absent. Invalid requests or IDs outside unsigned 32-bit decimal digits return 400. Use one space after a status when returning data. Never reuse an ID.',
+  'Use a map keyed by an integer and a separate counter. Split each line only at the first space.',
+  [
+    ['POST Dune\nGET 1\nDELETE 1\nGET 1', '201 1\n200 Dune\n204\n404'],
+    ['POST The Sea\nGET 1', '201 1\n200 The Sea'],
+  ],
+  [
+    ['POST    \nGET x\nPATCH 1', '400\n400\n400'],
+    ['POST A\nDELETE 1\nPOST B\nGET 2', '201 1\n204\n201 2\n200 B'],
+    ['POST ' + 'é'.repeat(81) + '\nDELETE 0', '400\n404'],
+    ['GET +3\nPOST   Tea   \nGET 1', '400\n201 1\n200 Tea'],
+  ],
+  `    let mut db = std::collections::HashMap::new();
+    let mut next = 1u32;
+    for line in text.lines() {
+        let (op, arg) = line.split_once(' ').unwrap_or(("", ""));
+        let arg = arg.trim();
+        let id = arg.parse::<u32>().ok().filter(|_| arg.bytes().all(|b| b.is_ascii_digit()));
+        match (op,id) {
+            ("POST",_) if (1..=80).contains(&arg.chars().count()) => {
+                db.insert(next,arg);
+                println!("201 {next}");
+                next += 1;
+            }
+            ("GET",Some(id)) => match db.get(&id) {
+                Some(title) => println!("200 {title}"),
+                None => println!("404"),
+            },
+            ("DELETE",Some(id)) => println!("{}", if db.remove(&id).is_some() {204} else {404}),
+            _ => println!("400"),
+        }
+    }`,
+)

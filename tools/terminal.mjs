@@ -23,6 +23,28 @@ function terminalInput(buffer, fd) {
 export function bridge(source) {
   // Refuse to generate a broken runtime if the upstream integration points change.
   const edits = [
+    // The mobile runner uses rustc directly. Keep build and check from executing user code.
+    [
+      'r("linking",',
+      'if(n.stdin?.action==="check"){l({type:"result",memory:{compilerBytes:y,programBytes:0}});return}r("linking",',
+    ],
+    [
+      'r("running",',
+      'if(n.stdin?.action==="build"){globalThis.postMessage({type:"handover",payload:{build:w.wasm}});l({type:"result",memory:{compilerBytes:y,programBytes:0}});return}r("running",',
+    ],
+    ['receiveFromWorker(e){', 'receiveFromWorker(e){if(e?.build){this.build=e.build;return}'],
+    [
+      'interactiveStdin:!1,async editorLanguage()',
+      'get build(){return l.build},interactiveStdin:!1,async editorLanguage()',
+    ],
+    [
+      '...Ze,"-o",Ct',
+      '...Ze.map(v=>n.stdin?.release?({"opt-level=0":"opt-level=2","debug-assertions=on":"debug-assertions=off","overflow-checks=on":"overflow-checks=off"}[v]??v):v),...(n.stdin?.action==="test"?["--test"]:[]),"-o",Ct',
+    ],
+    [
+      'if(p.outcome==="compiler-failure"&&Ot(p.trap))',
+      'if(!n.stdin?.release&&n.stdin?.action!=="test"&&p.outcome==="compiler-failure"&&Ot(p.trap))',
+    ],
     [
       'stdin:Ut.encode(n.stdin??"")',
       'stdin:n.stdin?.channel??Ut.encode(n.stdin?.text??n.stdin??""),args:["main",...(n.stdin?.args??[])]',

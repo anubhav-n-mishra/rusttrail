@@ -105,3 +105,81 @@ Test the inputs users will get wrong§checked_sub§The invalid index zero fails 
       const [title, token, explain] = row.split('§')
       return { title, token, explain }
     })
+for (const [title, token, explain] of [
+  [
+    'Read a request line',
+    'split_whitespace',
+    'POST, /books and HTTP/1.1 occupy three different slots. A method change selects a new arm even though the resource stays the same.',
+  ],
+  [
+    'Find the failing boundary',
+    'strip_prefix',
+    'Seven passes both tests. The letter x reaches the parser and fails. Three passes parsing but misses the record.',
+  ],
+  [
+    'Move from types to rules',
+    'trim()',
+    'Removing spaces leaves four letters in the first case and zero in the next. Both inputs were valid strings. Only one is a usable title.',
+  ],
+  [
+    'Keep one shared collection',
+    '&mut self',
+    'After create returns, the exclusive borrow ends. The read-only list can now observe exactly one stored value.',
+  ],
+  [
+    'Repeat a write safely',
+    'or_insert',
+    'The first key creates one entry. The second request returns the stored id. The third uses that key with another title, so it conflicts.',
+  ],
+  [
+    'Keep identity stable',
+    'sort_by_key',
+    'Arrival moves first but keeps id 12. UI lists should use that id as the key when the order changes.',
+  ],
+  [
+    'Track one record',
+    'get_mut',
+    'The map lends the title for an edit. Removal then hands the edited title back. A second removal has no value left.',
+  ],
+  [
+    'Keep unmatched data',
+    'copied()',
+    'The lookup returns a reference to an author name. copied takes the inner string slice. The fallback covers the absent author 9.',
+  ],
+  [
+    'Delay the commit',
+    'checked_sub',
+    'For the first request the tentative count reaches zero but the assignment never runs. The second succeeds and the third sees zero.',
+  ],
+  [
+    'Advance a page',
+    'partition_point',
+    'Two ids are at most four. Index two holds seven, the first item after the cursor. Nine is the next cursor.',
+  ],
+  [
+    'Render text faithfully',
+    'replace',
+    'Escaping the original ampersand first prevents an accidental second pass over the ampersands introduced by later replacements.',
+  ],
+  [
+    'Render one state at a time',
+    'View::Failed',
+    'Failure prompts a retry. The last state carries the number needed for a success message.',
+  ],
+  [
+    'Reduce events into state',
+    'saturating_sub',
+    'The first removal stays at zero. Each addition then raises the count by one. No DOM access is needed for this calculation.',
+  ],
+  [
+    'Apply a permission rule',
+    'if id == owner',
+    'Only Some(1) passes the ownership guard. A signed-in user can still lack access to a particular book.',
+  ],
+  [
+    'Choose a release gate',
+    'filter',
+    'The last result exceeds both limits but the predicate considers each request once. One failing request triggers the pause.',
+  ],
+])
+  guidance.push({ title, token, explain })

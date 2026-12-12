@@ -3,15 +3,24 @@ export async function runtime() {
   const path = '/engine/runner.js'
   return (await import(/* @vite-ignore */ path)).rustRuntime
 }
-export async function cargoZip(name, files, description = 'RustTrail console app') {
+export function manifestFor(name) {
+  return (
+    '[package]\nname = "' +
+    name.replaceAll('-', '_') +
+    '"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\n'
+  )
+}
+export async function cargoZip(
+  name,
+  files,
+  description = 'RustTrail console app',
+  manifest = manifestFor(name),
+) {
   const { zipSync, strToU8 } = await import('fflate')
-  const cargoName = 'app_' + name.replaceAll('-', '_')
   const payload = Object.fromEntries(
     Object.entries(files).map(([path, source]) => ['src/' + path, strToU8(source)]),
   )
-  payload['Cargo.toml'] = strToU8(
-    '[package]\nname = "' + cargoName + '"\nversion = "0.1.0"\nedition = "2024"\n',
-  )
+  payload['Cargo.toml'] = strToU8(manifest)
   payload['README.md'] = strToU8(
     '# ' +
       name +

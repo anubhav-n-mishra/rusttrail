@@ -1,3 +1,4 @@
+import {webCourse} from './webCourse.js'
 import { extend } from './extra.js'
 export const modules = []
 export const lessons = []
@@ -984,4 +985,6 @@ for (input, expected) in cases {
 extend(unit)
 // Present the capstone last while retaining its original module and lesson IDs.
 export const path = [...modules.slice(0, 11), ...modules.slice(12), modules[11]]
+webCourse(unit)
+path.push(...modules.slice(18))
 export const order = path.flatMap((m) => m.items)

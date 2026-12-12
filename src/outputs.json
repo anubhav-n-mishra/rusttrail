@@ -98,5 +98,20 @@
   "TEA",
   "\"7\\tbuy tea\"",
   "375",
-  "6 checks passed"
+  "6 checks passed",
+  "create",
+  "Ok(\"Dune\")\nErr(400)\nErr(404)",
+  "Ok(\"Dune\")\nErr(\"Use 1 to 80 characters\")",
+  "stored 1\n[\"Dune\"]",
+  "id 1\nid 1\nconflict",
+  "12 Arrival\n7 Dune",
+  "Ocean's Edge\nSome(\"Ocean\")\nNone",
+  "Dune by Herbert\nMystery by Unknown",
+  "Err(\"unknown member\") 1\nOk(()) 0\nErr(\"unavailable\") 0",
+  "[7, 9]",
+  "<li>A &amp; B &lt; C</li>",
+  "Saving\nRetry\n2 books",
+  "2",
+  "401\n200\n404",
+  "Checks needing attention: 1"
 ]

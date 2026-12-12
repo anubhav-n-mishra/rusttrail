@@ -21,6 +21,7 @@ import Walkthrough from './Walkthrough'
 import { Tabs } from './Practice'
 import { copy, toggle } from './state'
 const Lab = lazy(() => import('./Lab'))
+const WebLab = lazy(() => import('./WebLab'))
 function Drill({ app, l, guide }) {
   const [answer, type] = useState(''),
     [message, say] = useState(''),
@@ -126,7 +127,7 @@ export default function Lesson({ app, l, Save, Quiz, Rich, promptFor }) {
   }
   function finish() {
     if (!done) act({ done: [...s.done, l.id] }, true)
-    location.hash = next ? 'lesson/' + next.id : 'project/3'
+    location.hash = next ? 'lesson/' + next.id : 'project/18'
   }
   return (
     <section className="study">
@@ -249,6 +250,11 @@ export default function Lesson({ app, l, Save, Quiz, Rich, promptFor }) {
           )}
         </div>
       </div>
+      {tab === 0 && l.id >= 100 && (
+        <Suspense fallback={<p>Opening reading list…</p>}>
+          <WebLab app={app} />
+        </Suspense>
+      )}
       <div className="between lessonFoot">
         {tab > 0 ? (
           <button onClick={() => step(tab - 1)}>

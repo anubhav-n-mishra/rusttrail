@@ -1,4 +1,11 @@
 const cacheName="rusttrail-VERSION"
+self.addEventListener('notificationclick', event=>{
+ event.notification.close()
+ event.waitUntil((async()=>{
+   const windows=await self.clients.matchAll({type:'window'})
+   return windows.length ? windows[0].focus() : self.clients.openWindow('/#learn')
+ })())
+})
 const assets=/*FILES*/
 self.addEventListener('install', e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

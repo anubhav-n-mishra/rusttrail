@@ -1,3 +1,7 @@
+import { Bell } from 'lucide-react'
+import { Reminders, useStudy, StudyNotice } from './Reminders'
+import Achievements from './Achievements'
+import { readMirror } from './device'
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -63,6 +67,7 @@ import { Practice, Project, Tabs } from './Practice'
 import Storage from './Storage'
 import Lesson from './Lesson'
 import './refresh.css'
+import './studio.css'
 const Workspace = lazy(() => import('./Workspace.jsx'))
 const nav = [
   ['learn', 'Learn', BookOpen],
@@ -106,8 +111,15 @@ window.addEventListener('beforeinstallprompt', (e) => {
   installEvent = e
 })
 const getRoute = () => location.hash.slice(1) || 'learn'
-function App() {
-  const [s, set] = useState(read)
+function App({ initial }) {
+  const study = useStudy()
+  useEffect(() => {
+    const splash = document.getElementById('start')
+    splash?.classList.add('ready')
+    const t = setTimeout(() => splash?.remove(), 900)
+    return () => clearTimeout(t)
+  }, [])
+  const [s, set] = useState(initial)
   const [route, change] = useState(getRoute),
     [modal, open] = useState(null),
     [msg, notify] = useState('')
@@ -176,6 +188,7 @@ function App() {
         .then(() => setOffline(true))
         .catch(() => notify('Offline cache unavailable. Check storage permissions.'))
     const events = {
+      storagefailure: () => notify('Device full. Export your progress now.'),
       hashchange: hash,
       keydown: keyboard,
       online: status,
@@ -197,7 +210,7 @@ function App() {
     document.title =
       (section === 'lesson' && selected
         ? selected.title
-        : nav.find((v) => v[0] === section)?.[1] || 'Rust') + ' · RustTrail'
+        : nav.find((v) => v[0] === section)?.[1] || 'Rust') + ' · RustTrail by Amvelt'
   }, [route])
   useEffect(() => {
     if (msg) {
@@ -206,6 +219,7 @@ function App() {
     }
   }, [msg])
   const a = {
+    study,
     s,
     set,
     act,
@@ -226,7 +240,9 @@ function App() {
         <div className="wrap header">
           <a className="brand" href="#learn">
             <img src="/crab.svg" alt="" />
-            RustTrail
+            <span>
+              RustTrail<small>by Amvelt</small>
+            </span>
           </a>
           <nav>
             {nav.map(([path, label, Icon]) => (
@@ -237,6 +253,9 @@ function App() {
             ))}
           </nav>
           <div className="utilities">
+            <button title="Study reminders" onClick={() => open('Study reminders')}>
+              <Bell />
+            </button>
             <button title="Search lessons (Ctrl K)" onClick={() => open('Search')}>
               <Search />
             </button>
@@ -275,6 +294,7 @@ function App() {
           <Home app={a} />
         )}
       </main>
+      <StudyNotice study={study} />
       {modal && <Dialog app={a} title={modal} />}
       {msg && (
         <div className="toast" role="status">
@@ -289,7 +309,7 @@ function Home({ app }) {
   const [chapter, changeChapter] = useState(
     Math.floor(path.indexOf(modules[expanded[0] ?? lessons[current].group]) / 3),
   )
-  const stages = ['Basics', 'Core', 'Patterns', 'Advanced', 'Design', 'Build']
+  const stages = ['Basics', 'Core', 'Patterns', 'Advanced', 'Design', 'Build', 'Full stack']
   const units = path.slice(chapter * 3, chapter * 3 + 3)
   function chooseChapter(i) {
     changeChapter(i)
@@ -351,6 +371,25 @@ function Home({ app }) {
             </select>
           </div>
           <Tabs names={stages} tab={chapter} set={chooseChapter} />
+          <div className="chapterArt">
+            <div>
+              <small>Stage {chapter + 1} / 7</small>
+              <b>
+                {
+                  [
+                    'Write your first Rust program',
+                    'Follow the data',
+                    'Build reusable tools',
+                    'Explore systems programming',
+                    'Design with types',
+                    'Ship a console app',
+                    'From browser to database',
+                  ][chapter]
+                }
+              </b>
+            </div>
+            <img alt="" src={'/stage-' + chapter + '.svg'} />
+          </div>
           <div className="modules">
             {units.map((m) => {
               const show = expanded.includes(m.id),
@@ -482,6 +521,7 @@ function Summary({ app: { s } }) {
           ))}
         </div>
       </div>
+      <Achievements s={s} full={getRoute() === 'progress'} />
       <div className="streak">
         <Flame fill="#ff813e" color="#eb6424" />
         <strong>{dayStreak} day streak</strong>
@@ -730,10 +770,21 @@ function Dialog({ app, title }) {
             <X />
           </button>
         </div>
-        {title === 'Syntax guide' ? (
+        {title === 'Study reminders' ? (
+          <Reminders app={app} />
+        ) : title === 'Syntax guide' ? (
           <Guide />
         ) : title === 'Settings' ? (
           <>
+            <p>
+              <b>RustTrail by Amvelt</b>
+              <br />
+              Original developer · Anubhav Mishra
+            </p>
+            <button className="secondary" onClick={() => open('Study reminders')}>
+              <Bell />
+              Study reminders
+            </button>
             <h3>Offline access</h3>
             <Storage app={app} />
             <p>
@@ -797,4 +848,14 @@ function Dialog({ app, title }) {
     </dialog>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+async function boot() {
+  let initial = read()
+  try {
+    if (!localStorage.getItem('rusttrail-v1') || initial.storageError) {
+      const snapshot = await readMirror()
+      if (snapshot) initial = parseData(snapshot)
+    }
+  } catch {}
+  createRoot(document.getElementById('root')).render(<App initial={initial} />)
+}
+boot()

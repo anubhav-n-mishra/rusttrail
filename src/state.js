@@ -1,5 +1,6 @@
 import { lessons } from './course'
 import { projects } from './projects'
+import { mirror } from './device'
 
 const key = 'rusttrail-v1'
 export const defaults = {
@@ -19,7 +20,7 @@ export const defaults = {
 export const validFile = (path) =>
   typeof path === 'string' &&
   path.length <= 100 &&
-  /^(?:[a-zA-Z_][\w-]*\/)*[a-zA-Z_][\w-]*\.(rs|txt|md|csv|json)$/.test(path)
+  /^(?:[a-zA-Z_][\w-]*\/)*[a-zA-Z_][\w-]*\.(rs|txt|md|csv|json|html|css|js|sql)$/.test(path)
 export const validProject = (name) => typeof name === 'string' && /^[A-Za-z][\w-]{0,39}$/.test(name)
 export function date(d = new Date()) {
   return [
@@ -68,6 +69,7 @@ export function parseData(text) {
           (name, p) =>
             validProject(name) &&
             typeof p?.input === 'string' &&
+            (p.manifest === undefined || typeof p.manifest === 'string') &&
             validFile(p.active) &&
             Object.hasOwn(p.files ?? {}, p.active) &&
             typeof p.files['main.rs'] === 'string' &&
@@ -103,7 +105,22 @@ export function read() {
     return { ...defaults, storageError: true }
   }
 }
-export const persist = (d) => localStorage.setItem(key, JSON.stringify(d))
+let revision = 0
+export function persist(d) {
+  const version = ++revision
+  const json = JSON.stringify(d)
+  const copy = mirror(json)
+  try {
+    localStorage.setItem(key, json)
+  } catch (e) {
+    if (!copy) throw e
+    copy
+      .then(() => {
+        if (version === revision) localStorage.removeItem(key)
+      })
+      .catch(() => window.dispatchEvent(new Event('storagefailure')))
+  }
+}
 export function saveFile(filename, data, type = 'text/plain') {
   const link = document.createElement('a')
   link.download = filename

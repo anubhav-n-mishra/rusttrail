@@ -11,9 +11,63 @@
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="icon" href="/crab.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <title>RustTrail · Learn Rust</title>
+    <meta name="author" content="Anubhav Mishra" />
+    <title>RustTrail by Amvelt</title>
+    <style>
+      #start {
+        position: fixed;
+        inset: 0;
+        background: #fff5e8;
+        color: #26251d;
+        z-index: 500;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        font: 700 26px system-ui;
+        letter-spacing: -1px;
+        pointer-events: none;
+      }
+      #start small {
+        font: 600 12px system-ui;
+        letter-spacing: 2px;
+        color: #a53b12;
+      }
+      #start img {
+        width: 78px;
+        margin-bottom: 14px;
+        animation: walk 0.6s ease-in-out infinite alternate;
+      }
+      #start.ready {
+        animation: fade 0.35s 0.27s both;
+      }
+      @keyframes walk {
+        from {
+          transform: translateX(-18px) rotate(-7deg);
+        }
+        to {
+          transform: translate(18px, -7px) rotate(7deg);
+        }
+      }
+      @keyframes fade {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #start img {
+          animation: none;
+        }
+        #start.ready {
+          display: none;
+        }
+      }
+    </style>
   </head>
   <body style="margin: 0; background: #f7f6f3">
+    <div id="start" aria-hidden="true">
+      <img src="/crab.svg" alt="" />RustTrail<small>by Amvelt</small>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
