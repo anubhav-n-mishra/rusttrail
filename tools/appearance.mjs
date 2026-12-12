@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import { preview } from 'vite'
+import { chromium } from 'playwright-core'
+mkdirSync('.tmp', { recursive: true })
+const server = await preview({ preview: { port: 4186 } })
+const browser = await chromium.launch({ channel: 'chrome' })
+const page = await browser.newPage({ viewport: { width: 1530, height: 836 } })
+const url = server.resolvedUrls.local[0]
+const shot = (name) => page.screenshot({ path: '.tmp/' + name + '.png' })
+async function contrast(target) {
+  const ratio = await target.evaluate((el) => {
+    const style = getComputedStyle(el)
+    const luminance = (rgb) =>
+      rgb
+        .match(/\d+/g)
+        .slice(0, 3)
+        .map((n) => n / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+    const fg = luminance(style.color),
+      bg = luminance(style.backgroundColor)
+    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+  })
+  assert(ratio >= 4.5, (await target.innerText()) + ' contrast ' + ratio)
+  return ratio
+}
+async function checkButton(selector) {
+  const target = page.locator(selector).first()
+  await page.mouse.move(0, 0)
+  await target.waitFor()
+  await page.waitForTimeout(180)
+  await contrast(target)
+  await target.hover()
+  await page.waitForTimeout(72)
+  await contrast(target)
+  await page.waitForTimeout(130)
+  const ratio = await contrast(target)
+  await page.mouse.down()
+  await contrast(target)
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  await target.focus()
+  await contrast(target)
+  console.log(selector, (await target.innerText()).trim(), ratio.toFixed(2))
+}
+try {
+  await page.goto(url + '#lesson/1')
+  await page.waitForSelector('.header')
+  await shot('splash')
+  await page.locator('#start').waitFor({ state: 'hidden' })
+  const logo = page.locator('.brand img')
+  assert(await logo.evaluate((el) => el.getAnimations().some((a) => a.animationName === 'crab-walk')))
+  for (const theme of ['light', 'dark']) {
+    await page.getByRole('button', { name: 'Predict', exact: true }).click()
+    await checkButton('.lessonFoot .primary')
+    await page.getByText('Try it', { exact: true }).hover()
+    await page.waitForTimeout(230)
+    await shot('predict-' + theme)
+    if (theme === 'light') {
+      for (const width of [1920, 1360, 1101, 1051, 1024, 926, 925, 850, 801, 800, 390, 360, 320]) {
+        await page.setViewportSize({ width, height: 836 })
+        const layout = await page.evaluate(() => {
+          const rect = (s) => document.querySelector(s).getBoundingClientRect()
+          const brand = rect('.brand'),
+            util = rect('.utilities'),
+            nav = rect('nav')
+          return {
+            left: brand.left,
+            right: innerWidth - util.right,
+            center: (nav.left + nav.right) / 2,
+            gap:
+              innerWidth > 800
+                ? Math.min(nav.left - brand.right, util.left - nav.right)
+                : util.left - brand.right,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+          }
+        })
+        assert(await logo.isVisible())
+        assert(
+          layout.left > 0 && layout.right > 0 && layout.gap >= 0 && layout.overflow <= 0,
+          width + ' ' + JSON.stringify(layout),
+        )
+        if (width >= 1101) assert(Math.abs(layout.center - width / 2) < 1 && layout.left <= 56)
+        if (width === 320 || width === 390) await shot('header' + width)
+      }
+      await page.setViewportSize({ width: 1530, height: 836 })
+    }
+    await page.goto(url + '#learn')
+    await checkButton('.hero .primary')
+    await page.goto(url + '#playground')
+    await checkButton('.studioBar .primary')
+    await page.goto(url + '#project/0')
+    await checkButton('.tools .run')
+    if (theme === 'light') {
+      await page.getByTitle('Dark mode').click()
+      await page.goto(url + '#lesson/1')
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.waitForSelector('.brand img')
+  assert.equal(await logo.evaluate((el) => el.getAnimations().length), 0)
+  await page.locator('#start').waitFor({ state: 'hidden' })
+  console.log('Header, contrast and reduced motion passed')
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}

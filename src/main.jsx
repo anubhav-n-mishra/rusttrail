@@ -116,7 +116,7 @@ function App({ initial }) {
   useEffect(() => {
     const splash = document.getElementById('start')
     splash?.classList.add('ready')
-    const t = setTimeout(() => splash?.remove(), 900)
+    const t = setTimeout(() => splash?.remove(), 1200)
     return () => clearTimeout(t)
   }, [])
   const [s, set] = useState(initial)
@@ -237,7 +237,7 @@ function App({ initial }) {
   return (
     <>
       <header>
-        <div className="wrap header">
+        <div className="header">
           <a className="brand" href="#learn">
             <img src="/crab.svg" alt="" />
             <span>

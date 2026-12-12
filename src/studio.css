@@ -331,7 +331,7 @@
 }
 @media (max-width: 1050px) {
   .header {
-    width: 96%;
+    padding-inline: max(env(safe-area-inset-left), 2vw) max(env(safe-area-inset-right), 2vw);
     gap: 6px;
   }
   .header nav a {
@@ -451,7 +451,8 @@
 }
 @media (max-width: 370px) {
   .header .brand img {
-    display: none;
+    width: 25px;
+    --stride: 2px;
   }
   .header .utilities button {
     width: 30px;
@@ -461,6 +462,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .brand img {
+    animation: none;
+  }
   *,
   *:before,
   *:after {

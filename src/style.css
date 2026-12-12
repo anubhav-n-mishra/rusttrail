@@ -18,7 +18,8 @@
   --light: #777871;
   --line: #e6e5df;
   --sunken: #f6f5f1;
-  --orange: #c64916;
+  --orange: #af3e11;
+  --action-hover: #b94314;
   --tint: #fff1e6;
   --warm: #fe782d;
   --green: #397559;
@@ -36,6 +37,7 @@
   --line: #363731;
   --sunken: #272822;
   --orange: #ffab75;
+  --action-hover: #ffab75;
   --tint: #44291b;
   --mint: #213d2e;
   --green: #97d3ac;
@@ -79,9 +81,8 @@ button {
 button:disabled {
   cursor: default;
 }
-button:not(:disabled):hover,
-a:hover {
-  color: var(--orange);
+:where(button:enabled, a):where(:not(.primary, .run)):hover {
+  color: var(--hover-ink, var(--orange));
 }
 svg {
   width: 19px;
@@ -160,6 +161,21 @@ nav,
 .header {
   min-height: 76px;
   gap: 16px;
+  width: 100%;
+  padding-inline: max(env(safe-area-inset-left), clamp(14px, 2.6vw, 56px))
+    max(env(safe-area-inset-right), clamp(14px, 2.6vw, 56px));
+}
+@media (min-width: 801px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+  .brand {
+    justify-self: start;
+  }
+  .utilities {
+    justify-self: end;
+  }
 }
 .brand {
   font-size: 25px;
@@ -169,6 +185,9 @@ nav,
 }
 .brand img {
   width: 43px;
+  --stride: 3px;
+  --lift: -2px;
+  animation: crab-walk 1.35s ease-in-out infinite alternate;
 }
 nav {
   gap: 8px;
@@ -293,6 +312,7 @@ main.wrap {
 .primary {
   background: var(--ink);
   color: var(--panel);
+  transition: none;
 }
 .hero .primary {
   background: #201f1a;
@@ -300,11 +320,6 @@ main.wrap {
   min-height: 50px;
   padding: 0 23px;
   gap: 20px;
-}
-.primary:hover,
-.hero .primary:hover {
-  background: #b94314;
-  color: white;
 }
 .secondary {
   border: 1px solid var(--line);
@@ -597,7 +612,7 @@ aside {
   background: var(--tint);
 }
 .week .studied {
-  background: #dc5a21;
+  background: #b94314;
   color: white;
 }
 .quick h3 svg {
@@ -855,6 +870,12 @@ dd {
     mask-image: linear-gradient(90deg, transparent 6%, black 24%);
   }
 }
+.editor,
+.console,
+.example,
+.studyNotice {
+  --hover-ink: #ffbf91;
+}
 .editor {
   margin: 20px 0;
   background: #202422;
@@ -1042,6 +1063,11 @@ dialog p,
 [data-theme='dark'] .hero .primary {
   background: #ffe8be;
   color: #241f18;
+}
+/* Keep the foreground stable throughout the background transition. */
+.primary:not(:disabled):is(:hover, :focus-visible, :active) {
+  background-color: var(--action-hover);
+  transition: background-color 0.15s;
 }
 @media (max-width: 1100px) {
   .wrap {
