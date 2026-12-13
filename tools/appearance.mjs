@@ -58,7 +58,8 @@ try {
     await page.waitForTimeout(230)
     await shot('predict-' + theme)
     if (theme === 'light') {
-      for (const width of [1920, 1360, 1101, 1051, 1024, 926, 925, 850, 801, 800, 390, 360, 320]) {
+      const widths = [1920, 1361, 1280, 1279, 1171, 1101, 1051, 981, 980, 926, 925, 801, 800, 390, 320]
+      for (const width of widths) {
         await page.setViewportSize({ width, height: 836 })
         const layout = await page.evaluate(() => {
           const rect = (s) => document.querySelector(s).getBoundingClientRect()
@@ -88,7 +89,7 @@ try {
     }
     await page.goto(url + '#learn')
     await checkButton('.hero .primary')
-    const support = page.getByRole('group', { name: 'Support RustTrail' })
+    const support = page.locator('nav').getByRole('group', { name: 'Support RustTrail' })
     for (const [name, href] of [
       ['GitHub Sponsors', 'https://github.com/sponsors/anubhav-n-mishra'],
       ['Buy me a coffee', 'https://buymeacoffee.com/anubhav_mishra'],
@@ -96,7 +97,7 @@ try {
       const link = support.getByRole('link', { name })
       assert.equal(await link.getAttribute('href'), href)
       assert.equal(await link.getAttribute('target'), '_blank')
-      await link.locator('img').evaluate((image) => image.decode())
+      await link.locator('img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
     }
     for (const width of [1530, 801, 800, 390, 320]) {
       await page.setViewportSize({ width, height: 650 })
@@ -106,6 +107,9 @@ try {
       assert(github.left >= 0 && github.right <= coffee.left && coffee.right <= width)
       assert.equal(github.top, coffee.top)
       assert(github.height >= 44 && coffee.height >= 44)
+      if (width <= 800) {
+        assert.deepEqual(await support.locator('span:visible').allTextContents(), ['Sponsor', 'Coffee'])
+      }
       const bounds = await page.evaluate(() => {
         window.scrollTo(0, 280)
         const header = document.querySelector('header').getBoundingClientRect()
@@ -118,6 +122,7 @@ try {
         assert(bounds.top < 0)
         assert.equal(bounds.navBottom, 650)
       }
+      for (const link of await support.getByRole('link').all()) await link.click({ trial: true })
     }
     await page.setViewportSize({ width: 1530, height: 836 })
     await page.goto(url + '#playground')
@@ -127,6 +132,16 @@ try {
     if (theme === 'light') {
       await page.getByTitle('Dark mode').click()
       await page.goto(url + '#lesson/1')
+    }
+  }
+  for (const width of [1440, 1024, 320]) {
+    await page.setViewportSize({ width, height: 780 })
+    for (const route of ['lesson/1', 'practice', 'project/0', 'progress', 'playground']) {
+      await page.goto(url + '#' + route)
+      await page.waitForSelector('.page-' + route.split('/')[0])
+      const links = page.locator('nav .supportLinks a')
+      assert.equal(await links.count(), 2)
+      for (const link of await links.all()) await link.click({ trial: true })
     }
   }
   await page.emulateMedia({ reducedMotion: 'reduce' })

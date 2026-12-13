@@ -334,9 +334,6 @@
     padding-inline: max(env(safe-area-inset-left), 2vw) max(env(safe-area-inset-right), 2vw);
     gap: 6px;
   }
-  .header nav a {
-    padding-inline: 10px;
-  }
   .studio .ide {
     grid-template-columns: 45px 178px minmax(0, 1fr);
   }
