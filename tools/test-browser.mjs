@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core'
 
 export function launchBrowser() {
-  const browser = process.env.RUSTTRAIL_BROWSER ?? 'chrome'
-  return chromium.launch(browser === 'chromium' ? {} : { channel: browser })
+  // The full Chromium browser supports notification delivery in headless mode.
+  return chromium.launch({ channel: process.env.RUSTTRAIL_BROWSER ?? 'chrome' })
 }

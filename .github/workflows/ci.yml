@@ -33,7 +33,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright-core install --with-deps chromium
+      - run: npx --no-install playwright-core install --with-deps --no-shell chromium
       - run: npm test
       - name: Upload browser screenshots after failure
         if: failure()
