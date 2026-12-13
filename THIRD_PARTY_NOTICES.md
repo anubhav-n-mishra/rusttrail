@@ -9,6 +9,7 @@ RustTrail’s original source code, lessons, examples and documentation are avai
 | React, React DOM and Scheduler | MIT | `/third-party/bundled.txt` |
 | CodeMirror, Lezer and editor utilities | MIT | `/third-party/bundled.txt` |
 | Lucide icons | ISC and component notices | `/third-party/bundled.txt` |
+| Buy Me a Coffee button | Brand artwork from Buy Me a Coffee | `/bmc-button.svg` |
 | fflate | MIT | `/third-party/bundled.txt` |
 | DM Sans and Syne | SIL Open Font License 1.1 | `/engine/licenses.txt` |
 | code-playpad runtime | MIT and bundled dependency notices | `/engine/licenses.txt` and `/engine/RUSTTRAIL-MODIFICATIONS.txt` |

@@ -348,7 +348,19 @@ function Home({ app }) {
         </div>
       </section>
       <div className="dashboard">
-        <div>
+        <div className="supportLinks" role="group" aria-label="Support RustTrail">
+          <a
+            href="https://github.com/sponsors/anubhav-n-mishra"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src="/github-sponsors.svg" alt="GitHub Sponsors" width="157" height="44" />
+          </a>
+          <a href="https://buymeacoffee.com/anubhav_mishra" target="_blank" rel="noopener noreferrer">
+            <img src="/bmc-button.svg" alt="Buy me a coffee" width="545" height="153" />
+          </a>
+        </div>
+        <div className="learningPath">
           <div className="between pathTitle">
             <h2>Learning path</h2>
             <select

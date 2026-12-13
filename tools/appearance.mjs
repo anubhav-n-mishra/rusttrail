@@ -88,8 +88,24 @@ try {
     }
     await page.goto(url + '#learn')
     await checkButton('.hero .primary')
-    for (const width of [1530, 801, 800, 390]) {
+    const support = page.getByRole('group', { name: 'Support RustTrail' })
+    for (const [name, href] of [
+      ['GitHub Sponsors', 'https://github.com/sponsors/anubhav-n-mishra'],
+      ['Buy me a coffee', 'https://buymeacoffee.com/anubhav_mishra'],
+    ]) {
+      const link = support.getByRole('link', { name })
+      assert.equal(await link.getAttribute('href'), href)
+      assert.equal(await link.getAttribute('target'), '_blank')
+      await link.locator('img').evaluate((image) => image.decode())
+    }
+    for (const width of [1530, 801, 800, 390, 320]) {
       await page.setViewportSize({ width, height: 650 })
+      const [github, coffee] = await support.getByRole('link').evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().toJSON()),
+      )
+      assert(github.left >= 0 && github.right <= coffee.left && coffee.right <= width)
+      assert.equal(github.top, coffee.top)
+      assert(github.height >= 44 && coffee.height >= 44)
       const bounds = await page.evaluate(() => {
         window.scrollTo(0, 280)
         const header = document.querySelector('header').getBoundingClientRect()
