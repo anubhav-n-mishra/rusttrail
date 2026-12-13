@@ -159,13 +159,23 @@ nav,
   justify-content: space-between;
 }
 .header {
-  min-height: 76px;
+  min-height: var(--header-height, 76px);
   gap: 16px;
   width: 100%;
   padding-inline: max(env(safe-area-inset-left), clamp(14px, 2.6vw, 56px))
     max(env(safe-area-inset-right), clamp(14px, 2.6vw, 56px));
 }
 @media (min-width: 801px) {
+  :root {
+    --header-height: 76px;
+    scroll-padding-top: calc(var(--header-height) + 15px);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    backdrop-filter: blur(12px);
+  }
   .header {
     display: grid;
     grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
@@ -1102,8 +1112,8 @@ dialog p,
   }
 }
 @media (max-width: 925px) {
-  .header {
-    min-height: 66px;
+  :root {
+    --header-height: 66px;
   }
   .brand {
     font-size: 22px;

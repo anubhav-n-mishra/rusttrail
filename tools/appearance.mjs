@@ -88,6 +88,22 @@ try {
     }
     await page.goto(url + '#learn')
     await checkButton('.hero .primary')
+    for (const width of [1530, 801, 800, 390]) {
+      await page.setViewportSize({ width, height: 650 })
+      const bounds = await page.evaluate(() => {
+        window.scrollTo(0, 280)
+        const header = document.querySelector('header').getBoundingClientRect()
+        const nav = document.querySelector('nav').getBoundingClientRect()
+        return { scroll: scrollY, top: header.top, navBottom: nav.bottom }
+      })
+      assert(bounds.scroll > 0)
+      if (width > 800) assert.equal(bounds.top, 0)
+      else {
+        assert(bounds.top < 0)
+        assert.equal(bounds.navBottom, 650)
+      }
+    }
+    await page.setViewportSize({ width: 1530, height: 836 })
     await page.goto(url + '#playground')
     await checkButton('.studioBar .primary')
     await page.goto(url + '#project/0')
