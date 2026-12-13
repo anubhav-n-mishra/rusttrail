@@ -1,4 +1,4 @@
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 import { lessons } from '../src/course.js'
 import { guidance } from '../src/guidance.js'
 import outputs from '../src/outputs.json' with { type: 'json' }
@@ -6,7 +6,7 @@ import { projects } from '../src/projects.js'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
 const server = await preview({ preview: { port: 5188 } })
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await launchBrowser()
 try {
   const page = await browser.newPage()
   page.on('pageerror', console.log)

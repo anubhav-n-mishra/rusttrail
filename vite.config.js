@@ -4,4 +4,9 @@ const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
-export default defineConfig({ plugins: [react()], server: { headers }, preview: { headers } })
+export default defineConfig({
+  plugins: [react()],
+  server: { headers },
+  preview: { headers },
+  build: { license: { fileName: 'third-party/bundled.txt' } },
+})

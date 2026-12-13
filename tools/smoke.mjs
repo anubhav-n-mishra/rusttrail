@@ -1,4 +1,4 @@
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { projects } from '../src/projects.js'
 import { unzipSync } from 'fflate'
 mkdirSync('.tmp', { recursive: true })
 const server = await preview({ preview: { port: 4182 } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launchBrowser()
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
   isMobile: true,
