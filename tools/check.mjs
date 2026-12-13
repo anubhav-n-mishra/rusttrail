@@ -27,9 +27,10 @@ try {
   }
   for (const l of lessons) {
     assert(l.options.includes(l.right) && l.why)
-    assert(l.code.includes(guidance[l.id].token))
-    assert.equal(typeof outputs[l.id], 'string')
-    await run(l.title, l.code, l.stdin, outputs[l.id].trim())
+    assert(l.code.includes((l.guide ?? guidance[l.id]).token))
+    const expected = l.output ?? outputs[l.id]
+    assert.equal(typeof expected, 'string')
+    await run(l.title, l.code, l.stdin, expected.trim())
     if (l.id === 0) {
       console.log('First run complete. Disconnecting for remaining examples.')
       await page.context().setOffline(true)

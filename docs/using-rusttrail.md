@@ -8,7 +8,7 @@ While online, use Download compiler or run a program once. Wait for all four fil
 
 ## Learn and practise
 
-- **Learn** starts with source code and syntax. Read the example, predict the output, then run your own version. Selected lessons include step-by-step visual traces. Lesson completion, drills and quiz results are tracked independently.
+- **Learn** starts with a small example and a question to think through. Read the walkthrough, predict the output, then run your own version. Expand the language rules when you want more detail. Some lessons include a separate local example for topics that need a desktop Rust toolchain. Lesson completion, drills and quiz results are tracked independently.
 - **Object-oriented design** compares imperative, functional and object-oriented approaches to the same problem. Use a ticket office to explore encapsulation, then study composition, polymorphism, state machines and typestate.
 - **Practice** includes module quizzes and review of earlier mistakes. Run uses custom input. Test shows comparisons for public cases. Submit adds hidden cases and records a verdict. Comparisons normalize CRLF and ignore trailing whitespace at the end of the output. The 46 examples and 64 hidden cases run locally. Hidden cases are inspectable in the bundle, so the judge is for self-study.
 - **Progress** exports a text study report for an AI tutor that excludes code and private notes. The private JSON backup includes projects, code and notes. Restore replaces your current progress after confirmation. Earlier scratchpad drafts open in the scratch project. Neither export includes compiler files.
@@ -23,7 +23,7 @@ Play trace steps through examples at three speeds. Drag the slider to revisit an
 
 ## Full-stack track
 
-The last three modules teach HTTP, typed handlers, validation, SQL, UI state, accessibility, authorization and release checks. In the reading-list lab you can add, fetch and delete books. The offline demo compiles the source of the Reading list API challenge and replays a log of commands in memory. Inspect the full project shows a separate native example combining [Axum](https://docs.rs/axum/0.8/axum/), Tokio, [SQLx and SQLite](https://docs.rs/sqlx/0.8/sqlx/sqlite/struct.SqliteConnectOptions.html), HTML and browser JavaScript.
+The Full stack stage teaches HTTP, typed handlers, validation, SQL, UI state, accessibility, authorization and release checks. In the reading-list lab you can add, fetch and delete books. The offline demo compiles the source of the Reading list API challenge and replays a log of commands in memory. Inspect the full project shows a separate native example combining [Axum](https://docs.rs/axum/0.8/axum/), Tokio, [SQLx and SQLite](https://docs.rs/sqlx/0.8/sqlx/sqlite/struct.SqliteConnectOptions.html), HTML and browser JavaScript.
 
 Download the full stack ZIP, extract the folder, and use a desktop Rust toolchain with a C compiler. Run `cargo test` and `cargo run`. The first build requires downloading dependencies. The sample listens on the loopback address printed by Cargo and writes shelf.db in the working directory. It is a local single-user exercise. Add access controls and deployment-specific storage before using it as a shared application.
 

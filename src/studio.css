@@ -433,18 +433,12 @@
   .header .brand small {
     font-size: 10px;
   }
-  .dashboard .tabs {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .dashboard .tabs button {
-    grid-column: span 3;
-  }
-  .dashboard .tabs button:nth-child(n + 5) {
-    grid-column: span 4;
-  }
   .awards {
     grid-template-columns: auto;
   }
+}
+.nativeExample {
+  margin-top: 16px;
 }
 @media (max-width: 370px) {
   .header .brand img {

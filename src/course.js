@@ -1,5 +1,6 @@
-import {webCourse} from './webCourse.js'
+import { webCourse } from './webCourse.js'
 import { extend } from './extra.js'
+import { examplesCourse } from './examplesCourse.js'
 export const modules = []
 export const lessons = []
 function section(title, description) {
@@ -181,13 +182,21 @@ lesson(
   'Array indices begin at zero. Dot-number syntax accesses tuple fields.',
 )
 
-// Compact entries use one paragraph per line, then an example, an exercise and a quiz.
+// Entries use one paragraph per line, then an example, an exercise and a quiz.
+// Lessons with a drill token and expected output in the header include a walkthrough
+// after the quiz and can end with a separate example for the desktop toolchain.
 function unit(title, description, content) {
   section(title, description)
   for (const chunk of content.trim().split(/\n---\n/)) {
-    const [details, text, sample, task, quiz, extras] = chunk.split('\n> ')
-    const [name, time] = details.split('|')
+    const [details, text, sample, task, quiz, extra, native] = chunk.split('\n> ')
+    const [name, time, token, output] = details.split('|')
     const example = sample.startsWith('!') ? sample.slice(1) : main(sample)
+    let metadata = {}
+    if (token) {
+      metadata = { guide: { token, explain: extra }, output, native: native?.replaceAll('\\`', '`') }
+    } else if (extra) {
+      metadata = JSON.parse(extra)
+    }
     lesson(
       name,
       Number(time),
@@ -195,7 +204,7 @@ function unit(title, description, content) {
       example,
       task,
       ...quiz.split('|'),
-      extras ? JSON.parse(extras) : {},
+      metadata,
     )
   }
 }
@@ -985,6 +994,11 @@ for (input, expected) in cases {
 extend(unit)
 // Present the capstone last while retaining its original module and lesson IDs.
 export const path = [...modules.slice(0, 11), ...modules.slice(12), modules[11]]
+const firstWebModule = modules.length
 webCourse(unit)
-path.push(...modules.slice(18))
+export const webModuleIds = new Set(modules.slice(firstWebModule).map((m) => m.id))
+path.push(...modules.slice(firstWebModule))
+const firstExamplesModule = modules.length
+examplesCourse(unit)
+path.push(...modules.slice(firstExamplesModule))
 export const order = path.flatMap((m) => m.items)

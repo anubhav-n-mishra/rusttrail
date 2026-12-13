@@ -13,10 +13,11 @@ import {
   Terminal,
   Copy,
 } from 'lucide-react'
-import { modules, path, order } from './course'
+import { modules, path, order, webModuleIds } from './course'
 import { projects } from './projects'
 import { guidance } from './guidance'
 import outputs from './outputs.json'
+import { openings } from './lessonOpenings'
 import Walkthrough from './Walkthrough'
 import { Tabs } from './Practice'
 import { copy, toggle } from './state'
@@ -70,6 +71,7 @@ function Drill({ app, l, guide }) {
   )
 }
 function Trace({ l, guide }) {
+  const expected = l.output ?? outputs[l.id]
   const [reveal, show] = useState(false),
     [guess, type] = useState('')
   return (
@@ -97,11 +99,11 @@ function Trace({ l, guide }) {
           <strong>
             {!guess
               ? 'Original output'
-              : guess.trim() === outputs[l.id].trim()
+              : guess.trim() === expected.trim()
                 ? 'You predicted it exactly!'
                 : 'Compare the first line that differs.'}
           </strong>
-          <pre>{outputs[l.id] || '(no standard output)'}</pre>
+          <pre>{expected || '(no standard output)'}</pre>
           <p>{guide.explain}</p>
         </div>
       )}
@@ -115,7 +117,8 @@ export default function Lesson({ app, l, Save, Quiz, Rich, promptFor }) {
     next = order[position + 1],
     previous = order[position - 1]
   const [tab, set] = useState(0)
-  const guide = guidance[l.id]
+  const guide = l.guide ?? guidance[l.id]
+  const opening = openings[l.id]
   const done = s.done.includes(l.id)
   const [tools, choose] = useState('')
   const tabs = ['Learn', 'Predict', 'Code', 'Quiz']
@@ -194,10 +197,31 @@ export default function Lesson({ app, l, Save, Quiz, Rich, promptFor }) {
         <div className="studyText panel">
           {tab === 0 ? (
             <>
-              <h2>{guide.title}</h2>
+              <h2>{opening ? guide.title : 'Start here'}</h2>
               <div className="prose">
-                <Rich value={l.body} />
+                {opening ? (
+                  <>
+                    <Rich value={opening} />
+                    <details className="related">
+                      <summary>Read the language rules and details</summary>
+                      <Rich value={l.body} />
+                    </details>
+                  </>
+                ) : (
+                  <Rich value={l.body} />
+                )}
               </div>
+              {l.native && (
+                <div className="example nativeExample">
+                  <div className="between">
+                    <strong>Try it locally</strong>
+                    <button title="Copy local example" onClick={() => copy(l.native, notify)}>
+                      <Copy />
+                    </button>
+                  </div>
+                  <pre>{l.native}</pre>
+                </div>
+              )}
             </>
           ) : tab === 1 ? (
             <Trace l={l} guide={guide} />
@@ -250,7 +274,7 @@ export default function Lesson({ app, l, Save, Quiz, Rich, promptFor }) {
           )}
         </div>
       </div>
-      {tab === 0 && l.id >= 100 && (
+      {tab === 0 && webModuleIds.has(l.group) && (
         <Suspense fallback={<p>Opening reading list…</p>}>
           <WebLab app={app} />
         </Suspense>

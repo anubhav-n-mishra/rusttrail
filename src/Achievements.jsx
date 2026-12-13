@@ -1,9 +1,10 @@
 import React from 'react'
-import { lessons } from './course'
+import { lessons, webModuleIds } from './course'
 import { Award, Lock } from 'lucide-react'
 export default function Achievements({ s, full = false }) {
   const right = lessons.filter((l) => s.answers[l.id]?.pick === l.right).length
   const xp = s.done.length * 10 + right * 5 + s.drills.length * 5 + s.passed.length * 50
+  const webCompleted = s.done.filter((id) => webModuleIds.has(lessons[id]?.group)).length
   const level = Math.floor(xp / 100) + 1
   const goals = [
     ['First steps', s.done.length, 1, 'lesson complete'],
@@ -12,7 +13,7 @@ export default function Achievements({ s, full = false }) {
     ['Hands on', s.drills.length, 20, 'code drills'],
     ['Borrow checker', s.done.filter((id) => id >= 17 && id <= 22).length, 6, 'ownership lessons'],
     ['System designer', s.done.filter((id) => id >= 64 && id <= 69).length, 6, 'design lessons'],
-    ['Web developer', s.done.filter((id) => id >= 100).length, 15, 'web lessons'],
+    ['Web developer', webCompleted, 15, 'web lessons'],
     ['Trail guide', s.passed.length, 10, 'accepted projects'],
   ]
   const next = goals.find(([, a, b]) => a < b)

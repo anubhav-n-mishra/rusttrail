@@ -114,6 +114,7 @@ button:disabled:is(.primary, .run) {
   max-width: 45%;
 }
 .dashboard .tabs {
+  flex-wrap: wrap;
   margin: -4px 0 16px;
 }
 .dashboard .tabs button {
@@ -904,7 +905,7 @@ button:disabled:is(.primary, .run) {
   }
   .dashboard .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 3px;
     margin: 10px 0;
     background: var(--panel);
@@ -913,6 +914,7 @@ button:disabled:is(.primary, .run) {
     border-radius: 13px;
   }
   .dashboard .tabs button {
+    white-space: normal;
     border: 0;
     border-radius: 9px;
     padding: 8px 2px;

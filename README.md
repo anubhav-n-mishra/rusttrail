@@ -22,7 +22,7 @@ Open the URL Vite prints. Choose Learn to start a lesson or Playground to run a 
 
 ## What you can learn
 
-- Follow 21 modules with examples, exercises, code drills and quizzes from Rust fundamentals to full-stack development.
+- Follow 27 modules with worked examples, exercises, code drills and quizzes, including a full-stack track and a topic guide for [Rust by Example readers](docs/rust-by-example-coverage.md).
 - Solve 19 practice problems and use their cases to check your work.
 - Build a console app in the playground. Export a Cargo project, then use your desktop Rust toolchain for crates and native features.
 - Keep progress and projects on your device. Export a private backup or a study report. The first compiler download is about 74 MB.

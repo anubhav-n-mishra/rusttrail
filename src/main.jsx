@@ -312,7 +312,17 @@ function Home({ app }) {
   const [chapter, changeChapter] = useState(
     Math.floor(path.indexOf(modules[expanded[0] ?? lessons[current].group]) / 3),
   )
-  const stages = ['Basics', 'Core', 'Patterns', 'Advanced', 'Design', 'Build', 'Full stack']
+  const stages = [
+    ['Basics', 'Write your first Rust program', 0],
+    ['Core', 'Follow the data', 1],
+    ['Patterns', 'Build reusable tools', 2],
+    ['Advanced', 'Explore systems programming', 3],
+    ['Design', 'Design with types', 4],
+    ['Build', 'Ship a console app', 5],
+    ['Full stack', 'From browser to database', 6],
+    ['Language details', 'Read and write more expressive Rust', 2],
+    ['Rust tools', 'Take Rust beyond the browser', 3],
+  ]
   const units = path.slice(chapter * 3, chapter * 3 + 3)
   function chooseChapter(i) {
     changeChapter(i)
@@ -373,25 +383,13 @@ function Home({ app }) {
               ))}
             </select>
           </div>
-          <Tabs names={stages} tab={chapter} set={chooseChapter} />
+          <Tabs names={stages.map(([label]) => label)} tab={chapter} set={chooseChapter} />
           <div className="chapterArt">
             <div>
-              <small>Stage {chapter + 1} / 7</small>
-              <b>
-                {
-                  [
-                    'Write your first Rust program',
-                    'Follow the data',
-                    'Build reusable tools',
-                    'Explore systems programming',
-                    'Design with types',
-                    'Ship a console app',
-                    'From browser to database',
-                  ][chapter]
-                }
-              </b>
+              <small>Stage {chapter + 1} / {stages.length}</small>
+              <b>{stages[chapter][1]}</b>
             </div>
-            <img alt="" src={'/stage-' + chapter + '.svg'} />
+            <img alt="" src={'/stage-' + stages[chapter][2] + '.svg'} />
           </div>
           <div className="modules">
             {units.map((m) => {
