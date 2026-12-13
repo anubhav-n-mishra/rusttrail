@@ -4,8 +4,7 @@ An installable Rust course that runs in your browser. Learn from runnable exampl
 
 Created by Anubhav Mishra. If RustTrail helped you learn Rust, you can support its development.
 
-<a href="https://github.com/sponsors/anubhav-n-mishra"><img src="public/github-sponsors.svg" alt="GitHub Sponsors" height="42"></a>
-<a href="https://buymeacoffee.com/anubhav_mishra"><img src="public/bmc-button.svg" alt="Buy me a coffee" height="42"></a>
+
 
 ## Start locally
 
