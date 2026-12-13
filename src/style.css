@@ -225,6 +225,34 @@ nav a.active {
 .supportBadge {
   width: 136px;
 }
+.supportPrompt {
+  display: none;
+  position: fixed;
+  inset: auto 24px 24px auto;
+  margin: 0;
+  width: 384px;
+  max-height: calc(100dvh - 48px);
+  padding: 16px 22px 22px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 44px #19150e29, 0 2px 8px #19150e0d;
+}
+.supportPrompt:popover-open {
+  display: block;
+}
+.supportPrompt p {
+  margin: 6px 0 18px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.supportPrompt .supportLinks {
+  justify-content: space-between;
+}
+.supportPrompt .supportBadge {
+  width: 163px;
+}
 .supportLinks :is(svg, .coffeeIcon),
 .supportLinks span {
   display: none;

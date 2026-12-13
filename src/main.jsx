@@ -1,5 +1,6 @@
 import { Bell } from 'lucide-react'
 import { Reminders, useStudy, StudyNotice } from './Reminders'
+import { SupportLinks, SupportPrompt } from './Support'
 import Achievements from './Achievements'
 import { readMirror } from './device'
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
@@ -9,7 +10,6 @@ import {
   SquareTerminal,
   ChartNoAxesColumn,
   Search,
-  Heart,
   Moon,
   Sun,
   Bookmark,
@@ -252,30 +252,7 @@ function App({ initial }) {
                 {label}
               </a>
             ))}
-            <div className="supportLinks" role="group" aria-label="Support RustTrail">
-              <a
-                href="https://github.com/sponsors/anubhav-n-mishra"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub Sponsors"
-                title="GitHub Sponsors"
-              >
-                <img className="supportBadge" src="/github-sponsors.svg" alt="" />
-                <Heart aria-hidden="true" />
-                <span>Sponsor</span>
-              </a>
-              <a
-                href="https://buymeacoffee.com/anubhav_mishra"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Buy me a coffee"
-                title="Buy me a coffee"
-              >
-                <img className="supportBadge" src="/bmc-button.svg" alt="" />
-                <img className="coffeeIcon" src="/bmc-logo.svg" alt="" />
-                <span>Coffee</span>
-              </a>
-            </div>
+            <SupportLinks />
           </nav>
           <div className="utilities">
             <button title="Study reminders" onClick={() => open('Study reminders')}>
@@ -320,6 +297,7 @@ function App({ initial }) {
         )}
       </main>
       <StudyNotice study={study} />
+      {online && !modal && !study.alert && !study.remaining && <SupportPrompt />}
       {modal && <Dialog app={a} title={modal} />}
       {msg && (
         <div className="toast" role="status">

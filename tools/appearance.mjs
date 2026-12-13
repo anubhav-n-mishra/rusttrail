@@ -8,6 +8,50 @@ const browser = await launchBrowser()
 const page = await browser.newPage({ viewport: { width: 1530, height: 836 } })
 const url = server.resolvedUrls.local[0]
 const shot = (name) => page.screenshot({ path: '.tmp/' + name + '.png' })
+async function checkSupportPrompt() {
+  const tab = await browser.newPage({ viewport: { width: 1279, height: 800 } })
+  const popup = tab.getByRole('dialog', { name: 'Support RustTrail' })
+  const resize = (width) => tab.setViewportSize({ width, height: 800 })
+  await tab.clock.install()
+  await tab.goto(url + '#progress')
+  await tab.locator('#start').waitFor({ state: 'hidden' })
+  await tab.clock.fastForward(3000)
+  assert.equal(await popup.isVisible(), false)
+  await resize(1280)
+  await popup.waitFor()
+  const destinations = (links) => links.evaluateAll((items) => items.map((a) => a.href))
+  assert.deepEqual(
+    await destinations(popup.getByRole('link')),
+    await destinations(tab.locator('nav .supportLinks a')),
+  )
+  await tab.screenshot({ path: '.tmp/support-popup.png' })
+  await popup.getByRole('button', { name: 'Dismiss support prompt' }).click()
+  await popup.waitFor({ state: 'hidden' })
+  await tab.goto(url + '#learn')
+  await tab.reload()
+  await tab.waitForSelector('.header')
+  const hour = 60 * 60 * 1000
+  await tab.clock.fastForward(71 * hour)
+  assert.equal(await popup.isVisible(), false)
+  await tab.clock.fastForward(hour)
+  await popup.waitFor()
+  await tab.keyboard.press('Escape')
+  await popup.waitFor({ state: 'hidden' })
+  await resize(390)
+  await tab.clock.fastForward(72 * hour)
+  assert.equal(await popup.isVisible(), false)
+  await resize(1440)
+  await popup.waitFor()
+  await resize(1024)
+  await popup.waitFor({ state: 'hidden' })
+  await resize(1440)
+  await tab.clock.fastForward(72 * hour)
+  await popup.waitFor()
+  await tab.locator('.hero h1').click()
+  await popup.waitFor({ state: 'hidden' })
+  await tab.close()
+  console.log('Wide-screen support prompt and 72-hour cooldown passed')
+}
 async function contrast(target) {
   const ratio = await target.evaluate((el) => {
     const style = getComputedStyle(el)
@@ -150,6 +194,7 @@ try {
   assert.equal(await logo.evaluate((el) => el.getAnimations().length), 0)
   await page.locator('#start').waitFor({ state: 'hidden' })
   console.log('Header, contrast and reduced motion passed')
+  await checkSupportPrompt()
 } finally {
   await browser.close()
   server.httpServer.close()
