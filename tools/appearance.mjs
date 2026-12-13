@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { preview } from 'vite'
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 mkdirSync('.tmp', { recursive: true })
 const server = await preview({ preview: { port: 4186 } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launchBrowser()
 const page = await browser.newPage({ viewport: { width: 1530, height: 836 } })
 const url = server.resolvedUrls.local[0]
 const shot = (name) => page.screenshot({ path: '.tmp/' + name + '.png' })

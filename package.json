@@ -1,13 +1,19 @@
 {
   "name": "rust-trail",
   "version": "1.0.0",
-  "description": "",
+  "description": "An offline-first Rust learning platform with an in-browser compiler and practice judge",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "node tools/prepare.mjs && vite",
     "build": "node tools/prepare.mjs && vite build && node tools/offline.mjs",
     "preview": "vite preview",
     "native": "node tools/native.mjs",
-    "test": "npm run build && node tools/appearance.mjs && node tools/smoke.mjs && node tools/compat.mjs && node tools/features.mjs && node tools/check.mjs"
+    "test": "npm run build && npm run test:browser && npm run test:curriculum",
+    "test:browser": "node tools/appearance.mjs && node tools/smoke.mjs && node tools/compat.mjs && node tools/features.mjs",
+    "test:curriculum": "node tools/check.mjs"
   },
   "type": "module",
   "devDependencies": {

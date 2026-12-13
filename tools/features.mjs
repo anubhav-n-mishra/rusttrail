@@ -1,10 +1,10 @@
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 const server = await preview({ preview: { port: 4188 } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launchBrowser()
 try {
   const context = await browser.newContext({ permissions: ['notifications'] })
   const page = await context.newPage()

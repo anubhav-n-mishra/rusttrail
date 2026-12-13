@@ -1,10 +1,10 @@
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { projects } from '../src/projects.js'
 
 const server = await preview({ preview: { port: 4185 } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launchBrowser()
 try {
   const page = await browser.newPage()
   const base = server.resolvedUrls.local[0]

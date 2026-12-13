@@ -1,5 +1,15 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+
+for (const [source, name] of [
+  ['LICENSE', 'LICENSE.txt'],
+  ['NOTICE', 'NOTICE.txt'],
+  ['BRANDING.md', 'BRANDING.txt'],
+  ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.txt'],
+]) {
+  copyFileSync(source, 'dist/' + name)
+}
+
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .map((f) => (f.parentPath + '/' + f.name).replaceAll('\\', '/').slice(4))

@@ -1,9 +1,9 @@
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './test-browser.mjs'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
 mkdirSync('.tmp', { recursive: true })
 const server = await preview({ preview: { port: 4181 } })
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launchBrowser()
 try {
   const page = await browser.newPage()
   page.on('pageerror', (e) => console.log(e))

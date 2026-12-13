@@ -42,6 +42,7 @@ for (const [pkg, names] of [
       'lld.js',
       'THIRD-PARTY-NOTICES.txt',
       'COMPILER-NOTICES.txt',
+      'inputs.lock.json',
       'MODIFICATIONS.md',
       'provenance.json',
     ],
@@ -63,4 +64,16 @@ writeFileSync(
   ]
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n'),
+)
+writeFileSync(
+  root + 'RUSTTRAIL-MODIFICATIONS.txt',
+  [
+    'RustTrail modifications to code-playpad 0.23.2',
+    '',
+    'RustTrail configures the Rust runtime to use same-origin compiler assets.',
+    'The compressed rustc and sysroot payloads are renamed without changing their bytes.',
+    'The Rust worker is patched for live stdin, check/build/test and release modes.',
+    'See tools/prepare.mjs and tools/terminal.mjs in the RustTrail source distribution.',
+    '',
+  ].join('\n'),
 )
