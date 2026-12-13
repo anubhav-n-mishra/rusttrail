@@ -2,7 +2,7 @@
 
 An installable Rust course that runs in your browser. Learn from runnable examples, practice with a local judge and build projects in a multi-file workspace. Once the app and compiler are cached, you can study and run standard-library Rust offline.
 
-Created by Anubhav Mishra.
+Created by Anubhav Mishra. If RustTrail helped you learn Rust, you can [buy me a coffee ☕](https://buymeacoffee.com/anubhav_mishra).
 
 ## Start locally
 
