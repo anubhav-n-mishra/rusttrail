@@ -31,7 +31,7 @@
     "code-playpad": "0.23.2",
     "fflate": "0.8.4",
     "lucide-react": "1.91.0",
-    "playwright-core": "1.66.0",
+    "playwright-core": "1.66.1",
     "prettier": "3.10.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
